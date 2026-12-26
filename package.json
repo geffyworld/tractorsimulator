@@ -1,0 +1,15 @@
+{
+  "name": "tractorsimulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A playable coach for the Chinese card game Tractor (finding friends, four decks, six players)",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node build.js && node serve.js",
+    "test": "node test/brute.js && node test/sim.js 200"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource/jersey-15": "^5.3.1"
+  }
+}

@@ -26,6 +26,7 @@ Then open http://localhost:8080.
 | `src/coach.js` | Turns the results into explanations |
 | `src/content.js` | Lessons, tips and guide text |
 | `src/ui.js`, `src/style.css`, `src/pixel.js` | Screens, looks, pixel art and backgrounds |
+| `src/audio.js` | Sound effects and music, all synthesised in the browser (`node test/audio.js` measures their levels) |
 | `src/sw.js` | Offline support |
 | `test/` | `npm test` checks the rules. The other scripts drive the real page and need [Playwright](https://playwright.dev). |
 

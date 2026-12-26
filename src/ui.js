@@ -5,14 +5,14 @@ const $ = s => document.querySelector(s), { chip, chips, pct, pl } = Coach, { TR
 const enc = o => JSON.stringify(o, (k, v) => v instanceof Uint8Array ? { _u: [...v] } : v instanceof Int8Array ? { _i: [...v] } : v);
 const dec = s => JSON.parse(s, (k, v) => v && v._u ? Uint8Array.from(v._u) : v && v._i ? Int8Array.from(v._i) : v);
 const load = (k, d) => { try { const s = localStorage.getItem('tc.' + k); return s ? dec(s) : d; } catch (e) { return d; } }, save = (k, v) => { try { localStorage.setItem('tc.' + k, enc(v)); } catch (e) { } };
-const DEF = { bg: 'swirl', face: 'classic', back: 'ruby', size: 'auto', motion: 'yes', crt: 'yes', sound: 'yes', coach: 'guide', speed: 'normal', pause: 'yes', foes: 'solid', four: 'no', marks: 'yes', reads: 'yes', outs: 'yes', quiz: 'no', target: '160', kittyMult: 'percard', nextDealer: 'rotate' };
+const DEF = { bg: 'swirl', face: 'classic', back: 'ruby', size: 'auto', motion: 'yes', crt: 'yes', sound: 'yes', music: 'tea', musicVol: 'mid', coach: 'guide', speed: 'normal', pause: 'yes', foes: 'solid', four: 'no', marks: 'yes', reads: 'yes', outs: 'yes', quiz: 'no', target: '160', kittyMult: 'percard', nextDealer: 'rotate' };
 const set = Object.assign({}, DEF, load('settings', {})), prog = Object.assign({ lessons: {}, rounds: [], tips: {}, drills: {}, mem: {} }, load('progress', {}));
 let tab = 'play', G = null, ptab = 'coach', sheet = false, lesson = null, brief = null, stab = 'game', gtab = 'strategy', open = new Set(), drill = null, toastT = 0;
 const FACES = { classic: 'Classic', duo: 'Two colour', large: 'Large print', porcelain: 'Porcelain', antique: 'Antique', midnight: 'Midnight', neon: 'Neon', block: 'Colour block' };
 const BACKS = { ruby: 'Ruby lattice', sapphire: 'Blue diamonds', jade: 'Jade waves', tractor: 'Tractor', gold: 'Gold fret', night: 'Starry night', plum: 'Plum check', orange: 'Orange stripe', ink: 'Black dots', bloom: 'Blossom' };
 const look = () => { const c = document.body.classList; for (const x of [...c]) if (/^[fb]-/.test(x)) c.remove(x); c.add('f-' + (FACES[set.face] ? set.face : 'classic'), 'b-' + (BACKS[set.back] ? set.back : 'ruby')); };
 const cback = '<span class="cb"><i class="ic tractor"></i></span>';
-const style = () => Pixel.set({ motion: set.motion === 'yes', crt: set.crt === 'yes', sound: set.sound === 'yes' }); style(); look(); Pixel.setBg(set.bg);
+const style = () => { Pixel.set({ motion: set.motion === 'yes', crt: set.crt === 'yes' }); Sound.set(set); }; style(); look(); Pixel.setBg(set.bg);
 const rules = () => ({ target: +set.target, band: +set.target / 2, kittyMult: set.kittyMult, nextDealer: set.nextDealer });
 const newSeed = () => Math.random() * 2 ** 31 | 0;
 
@@ -110,9 +110,9 @@ function fromTop(S) { const D = T.newRound({ seed: S.seed, declarer: S.fixedDecl
 function startGame(role, o = {}) {
   Brain.stop(); clearTimeout(timer); drill = null; let S;
   if (role === 'full') S = T.newRound({ seed: o.seed || newSeed(), levels: o.levels, declarer: o.declarer === undefined ? -1 : o.declarer, rules: rules() }); else S = fromTop(buildRole(role, newSeed()));
-  G = fresh(S, role); tab = 'play'; ptab = 'coach'; render(); step();
+  G = fresh(S, role); tab = 'play'; ptab = 'coach'; Sound.play('shuffle'); render(); step();
 }
-function replay() { const s = T.clone(G.start), r = G.role; Brain.stop(); clearTimeout(timer); G = fresh(s, r); render(); step(); }
+function replay() { const s = T.clone(G.start), r = G.role; Brain.stop(); clearTimeout(timer); G = fresh(s, r); Sound.play('shuffle'); render(); step(); }
 
 function step() {
   if (!G || tab !== 'play') return; const S = G.S; clearTimeout(timer);
@@ -120,20 +120,20 @@ function step() {
   if (S.phase === 'finalbid') {
     if (S.auto && S.auto.n) T.doBid(S, S.auto); else for (let ch = true; ch;) { ch = false; for (let i = 1; i < 6; i++) { const b = AI.chooseBid(S, i); if (b) { T.doBid(S, b); G.passed = false; ch = true; } } }
     if (!S.auto && !G.passed && T.bidOptions(S, 0).length) { render(); return; }
-    T.closeBids(S); G.stage = 'kitty'; Pixel.sound('reveal'); render(); step(); return;
+    T.closeBids(S); G.stage = 'kitty'; render(); showing(); step(); return;
   }
   if (G.stage) { if (set.pause !== 'yes' && G.stage !== 'mycall') later(nextStage, 3400); return; }
   if (S.phase === 'bury' || S.phase === 'call') {
-    if (S.turn === ME) { advise(); render(); return; }
+    if (S.turn === ME) { advise(); render(); Sound.play('turn'); return; }
     render(); later(() => {
-      if (S.phase === 'bury') { T.bury(S, AI.buryOptions(S, S.turn, 1)[0].cards); render(); fly(Array(6).fill($(`.seat[data-key="seat${S.declarer}"]`)), Array(6).fill($('.kpile'))); }
-      else { T.call(S, AI.callOptions(S, 1)[0].calls); G.stage = 'called'; G.told = true; Pixel.sound('reveal'); render(); }
+      if (S.phase === 'bury') { T.bury(S, AI.buryOptions(S, S.turn, 1)[0].cards); render(); Sound.play('bury'); fly(Array(6).fill($(`.seat[data-key="seat${S.declarer}"]`)), Array(6).fill($('.kpile'))); }
+      else { T.call(S, AI.callOptions(S, 1)[0].calls); G.stage = 'called'; G.told = true; render(); Sound.play('call'); }
       step();
     }, pace() * 1.6); return;
   }
   if (S.phase === 'done') { finishRound(); return; }
   if (G.show) { render(); if (set.pause !== 'yes') later(cont, pace() * 2.2 + 300); return; }
-  if (!G.told && S.trickNo === 0) tellRole(); if (S.turn === ME) { persist(); advise(); mustPlay(); render(); return; }
+  if (!G.told && S.trickNo === 0) tellRole(); if (S.turn === ME) { persist(); advise(); mustPlay(); render(); Sound.play('turn'); return; }
   if (!G.told && S.trickNo === 0) tellRole(); render(); const g = G; later(() => {
     const go = cs => { if (G !== g || tab !== 'play') return; applyPlay(cs); };
     if (set.foes === 'sharp' && AI.options(S, S.turn).length > 1) Brain.think(S, r => go(r.cards)); else go(AI.choose(S, S.turn, Math.random, set.foes === 'easy' ? 14 : 2));
@@ -144,10 +144,12 @@ function nextStage() {
   if (!G || !G.stage || tab !== 'play') return; clearTimeout(timer); const S = G.S, k = G.stage; sheet = false;
   if (k !== 'kitty') { G.stage = null; render(); step(); return; }
   const from = [...document.querySelectorAll('.kshow .card')].map(e => [+e.dataset.c, e.getBoundingClientRect()]), own = S.declarer === ME;
-  G.stage = null; step(); render(); if (!own) return fly(from.map(x => x[1]), Array(6).fill($(`.seat[data-key="seat${S.declarer}"]`)));
-  if (set.motion === 'no' || Pixel.still()) return; const z = zoomOf(), used = new Set();
-  from.forEach(([t, q], i) => { const e = [...document.querySelectorAll(`.handbox .card[data-t="${t}"]`)].filter(x => !used.has(x)).pop(); if (!e) return; used.add(e); const b = e.getBoundingClientRect(); glide(e, (q.x + q.width / 2 - b.x - b.width / 2) / z, (q.y + q.height / 2 - b.y - b.height / 2) / z, 480, i * 130); setTimeout(() => Pixel.sound('card'), i * 130 + 300); });
+  G.stage = null; step(); render(); if (!own) Sound.play('slide'); if (!own) return fly(from.map(x => x[1]), Array(6).fill($(`.seat[data-key="seat${S.declarer}"]`)));
+  if (set.motion === 'no' || Pixel.still()) return Sound.play('slide'); const z = zoomOf(), used = new Set();
+  from.forEach(([t, q], i) => { const e = [...document.querySelectorAll(`.handbox .card[data-t="${t}"]`)].filter(x => !used.has(x)).pop(); if (!e) return; used.add(e); const b = e.getBoundingClientRect(); glide(e, (q.x + q.width / 2 - b.x - b.width / 2) / z, (q.y + q.height / 2 - b.y - b.height / 2) / z, 480, i * 130); setTimeout(() => Sound.play('take'), i * 130 + 300); });
 }
+/* the kitty turning over, one card at a time */
+function showing() { const g = G; for (let i = 0; i < 6; i++) setTimeout(() => { if (G === g && G.stage === 'kitty') Sound.play('flip'); }, KFLIP(i)); }
 /* move a card in from somewhere else on the table */
 const glide = (e, x, y, ms, delay = 0) => { e.style.zIndex = 9; e.animate([{ transform: `translate(${x}px,${y}px) scale(1.15)` }, { transform: `translate(${x * .4}px,${y * .4 - 24}px) scale(1.2)`, offset: .55 }, { transform: 'none' }], { duration: ms, delay, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }).onfinish = () => { e.style.zIndex = ''; }; };
 /* card backs travelling from one place to another */
@@ -159,9 +161,9 @@ function tellRole() { G.told = true; }
 /* cards you have no choice about are lifted for you */
 function mustPlay() { const S = G.S, l = S.trick.plays.length ? S.trick : null; G.sel.clear(); if (!l) return; const n = T.suitCount(S.ctx, S.hands[0], l.suit); if (n && n <= l.n) selectCards(G.sel, T.toList(S.hands[0]).filter(t => S.ctx.es[t] === l.suit)); }
 function dealTick() {
-  const S = G.S, had = !S.auto && AI.chooseBid(S, 0); let mine = null; for (let i = 0; i < 6 && S.phase === 'deal'; i++) { const e = T.dealOne(S); if (!e.p) mine = e.t; else aiBid(S, e.p); }
+  const S = G.S, bid = S.bid, had = !S.auto && AI.chooseBid(S, 0); let mine = null; for (let i = 0; i < 6 && S.phase === 'deal'; i++) { const e = T.dealOne(S); if (!e.p) mine = e.t; else aiBid(S, e.p); }
   if (S.phase === 'deal' && set.coach === 'guide' && !S.auto && !had && AI.chooseBid(S, 0)) G.paused = true;
-  render(); if (set.speed !== 'fast' || S.dealt % 12 === 0) Pixel.sound('card'); const d = $('#deck');
+  render(); if (S.bid !== bid) Sound.play('bid'); if (set.speed !== 'fast' || S.dealt % 12 === 0) Sound.play('deal', set.speed === 'fast' ? {} : { n: 6, gap: tickMs() / 6000, pan: [0, .5, .45, 0, -.45, -.5] }); const d = $('#deck');
   if (d && set.motion !== 'no' && !Pixel.still()) {
     if (set.speed !== 'fast') fly(Array(5).fill(d), [1, 2, 3, 4, 5].map(i => $(`.seat[data-key="seat${i}"]`)), 260, tickMs() / 6);
     const e = mine !== null && $(`.handbox [data-key="${mine}:${S.hands[0][mine] - 1}"]`); if (e) { const z = zoomOf(), q = d.getBoundingClientRect(), r = e.getBoundingClientRect(); glide(e, (q.x + q.width / 2 - r.x - r.width / 2) / z, (q.y + q.height / 2 - r.y - r.height / 2) / z, 300); }
@@ -171,16 +173,16 @@ function dealTick() {
 const tickMs = () => ({ slow: 420, normal: 240, fast: 70 }[set.speed]), aiBid = (S, p) => { if (S.auto && S.auto.n) return; const b = AI.chooseBid(S, p); if (b) T.doBid(S, b); };
 function applyPlay(cs) {
   const S = G.S, ev = T.play(S, cs); G.notes.push(...ev.notes);
-  for (const n of ev.notes) if (n.k === 'wasted') { const d = S.friend.filter(x => x).length; G.hold = 1700; callout(n.p === S.declarer ? `${NAMES[n.p]} used up a friend spot` : `${NAMES[n.p]} filled both friend spots`, S.calls.some(c => c.by < 0) ? `${n.p ? NAMES[n.p] : 'You'} played the called ${chip(n.t)} first` : `It is now ${d} against ${6 - d}`, 'def'); }
+  for (const n of ev.notes) if (n.k === 'wasted') { const d = S.friend.filter(x => x).length; G.hold = 1700; callout(n.p === S.declarer ? `${NAMES[n.p]} used up a friend spot` : `${NAMES[n.p]} filled both friend spots`, S.calls.some(c => c.by < 0) ? `${n.p ? NAMES[n.p] : 'You'} played the called ${chip(n.t)} first` : `It is now ${d} against ${6 - d}`, 'def', 'wasted'); }
   for (const n of ev.notes) if (n.k === 'friend' && !ev.notes.some(x => x.k === 'wasted')) { G.hold = 1100; callout(n.p === ME ? 'You are a friend' : `${NAMES[n.p]} is a friend`, `${n.p === ME ? 'You' : NAMES[n.p]} played the called ${chip(n.t)}`, 'def'); }
   if (ev.winner !== undefined) { const tr = S.history[S.history.length - 1]; G.take = { no: S.trickNo, items: Coach.takeaways(S, tr, set.outs === 'mark' ? G.notes.filter(n => n.k !== 'void') : G.notes, ME) }; G.notes = []; G.show = tr; if (S.phase === 'done') { render(); if (set.pause !== 'yes') later(cont, 2200); return; } }
   step();
 }
 /* announce a friend, or your own secret role */
-function callout(big, small, cls = '') { const e = document.createElement('div'); e.className = 'callout ' + cls; e.setAttribute('role', 'status'); e.innerHTML = `<div><span class="big">${big}</span>${small}</div>`; const o = $('.callout'); if (o) o.remove(); const q = $('.tray'), r = q ? q.getBoundingClientRect() : { x: 0, y: 0, width: innerWidth, height: innerHeight }; e.style.cssText = `left:${r.x + r.width / 2}px;top:${r.y + r.height * .48}px`; e.firstChild.style.zoom = zoomOf(); document.body.append(e); Pixel.sound('reveal'); setTimeout(() => e.remove(), 1900); }
+function callout(big, small, cls = '', cls2 = '') { const e = document.createElement('div'); e.className = 'callout ' + cls; e.setAttribute('role', 'status'); e.innerHTML = `<div><span class="big">${big}</span>${small}</div>`; const o = $('.callout'); if (o) o.remove(); const q = $('.tray'), r = q ? q.getBoundingClientRect() : { x: 0, y: 0, width: innerWidth, height: innerHeight }; e.style.cssText = `left:${r.x + r.width / 2}px;top:${r.y + r.height * .48}px`; e.firstChild.style.zoom = zoomOf(); document.body.append(e); Sound.play(cls2 || 'friend'); setTimeout(() => e.remove(), 1900); }
 function cont() {
   if (!G || !G.show || G.sweep) return; sheet = false; const g = G, go = () => { g.sweep = false; if (G !== g || !G.show) return; G.show = null; G.sel.clear(); if (set.quiz === 'yes' && G.S.phase === 'play' && G.S.trickNo % 3 === 0) { render(); if (memCheck()) return; } step(); if (G.S.phase !== 'done') render(); };
-  if (set.motion === 'no' || Pixel.still() || !$('.pl')) return go(); g.sweep = true; const z = zoomOf(), w = G.show.plays[G.show.best].p, t = $(`.seat[data-key="seat${w}"]`).getBoundingClientRect(); Pixel.sound('sweep');
+  if (set.motion === 'no' || Pixel.still() || !$('.pl')) return go(); g.sweep = true; const z = zoomOf(), w = G.show.plays[G.show.best].p, t = $(`.seat[data-key="seat${w}"]`).getBoundingClientRect(); Sound.play('sweep');
   document.querySelectorAll('.pl').forEach((e, i) => { const r = e.getBoundingClientRect(), x = (t.x + t.width / 2 - r.x - r.width / 2) / z, y = (t.y + t.height / 2 - r.y - r.height / 2) / z; e.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) scale(.35)`, opacity: 0 }], { duration: 230, delay: i * 14, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }); }); setTimeout(go, 300);
 }
 
@@ -207,7 +209,7 @@ function record(choice) { // keep the decision and grade it
   const S = T.clone(G.S), adv = G.adv, d = { trick: S.trickNo, phase: S.phase, choice, S: slimS(S), grade: null, res: null, shown: canShow() && adv.res && adv.cands.length > 1 ? { cards: adv.res[0].cards, calls: adv.res[0].calls } : null, shownN: adv ? adv.n : 0 }; G.snaps.push({ S: T.clone(G.S), n: G.dec.length }); G.dec.push(d); G.last = d;
   const id = idOf(S, choice), use = res => {
     d.res = res.map(r => ({ cards: r.cards, calls: r.calls, loss: r.loss, se: r.se, win: r.win, n: r.n, one: r.one, found: r.found, two: r.two })); const m = res.find(r => idOf(S, r) === id); d.mine = d.res[res.indexOf(m)]; const g = Coach.grade(m.loss, m.se); d.grade = g.g; d.label = g.g === 'best' && idOf(S, res[0]) !== id ? 'As good as the best' : g.label;
-    d.tip = S.phase === 'play' ? Coach.explain(S, 0, res).tip : S.phase === 'bury' ? 'void' : 'callfriend';
+    if (set.coach !== 'quiet' && !d.forced && adv.cands.length > 1 && S.phase !== 'deal') setTimeout(() => Sound.play(d.grade), 260); d.tip = S.phase === 'play' ? Coach.explain(S, 0, res).tip : S.phase === 'bury' ? 'void' : 'callfriend';
   };
   if (adv && adv.res && (adv.cands.length === 1 || idOf(S, adv.res[0]) === id)) { use(adv.res); if (adv.cands.length === 1) d.forced = true; }
   else if (adv && adv.done && adv.raw.some(r => idOf(S, r) === id)) use(adv.raw);
@@ -221,7 +223,7 @@ const slimS = S => Object.assign(S, { deck: null, history: [], bids: [] });
 function persist() { if (!G) return; save('game', { marks: G.marks, S: Object.assign({}, G.S, { deck: null }), role: G.role, dec: G.dec, start: Object.assign({}, G.start, { deck: G.start.phase === 'deal' ? G.start.deck : null }), take: G.take }); }
 function resume() { const g = load('game', null); if (!g) return; for (const S of [g.S, g.start]) { S.fromKitty = S.fromKitty || new Uint8Array(54); S.calls = S.calls.filter((c, i) => S.calls.findIndex(x => x.t === c.t) === i); } G = fresh(g.S, g.role); Object.assign(G, { marks: g.marks, dec: g.dec, start: g.start, take: g.take, told: true }); step(); render(); }
 function finishRound() {
-  if (!G.over) { G.over = true; G.view = 'result'; Pixel.sound((G.S.result.win === 'def') === G.S.friend[0] ? 'win' : 'lose'); const R = G.S.result, won = (R.win === 'def') === G.S.friend[0]; prog.rounds.push({ won, role: G.S.declarer === 0 ? 'Declarer' : G.S.friend[0] ? 'Friend' : 'Attacker', att: R.att, g: null }); localStorage.removeItem('tc.game'); }
+  if (!G.over) { G.over = true; G.view = 'result'; Sound.play((G.S.result.win === 'def') === G.S.friend[0] ? 'win' : 'lose'); const R = G.S.result, won = (R.win === 'def') === G.S.friend[0]; prog.rounds.push({ won, role: G.S.declarer === 0 ? 'Declarer' : G.S.friend[0] ? 'Friend' : 'Attacker', att: R.att, g: null }); localStorage.removeItem('tc.game'); }
   render(); const g = G; const wait = () => { if (g.dec.some(d => !d.grade)) return setTimeout(wait, 500); if (g.counted) return; g.counted = true; const c = { best: 0, good: 0, weak: 0, bad: 0 }; for (const d of g.dec) if (!d.forced) { c[d.grade]++; const t = prog.tips[d.tip] = prog.tips[d.tip] || [0, 0]; t[1]++; if (d.grade === 'best' || d.grade === 'good') t[0]++; } prog.rounds[prog.rounds.length - 1].g = c; save('progress', prog); }; wait();
 }
 
@@ -240,12 +242,12 @@ function doPlay() {
   const rs = {}; document.querySelectorAll('.handbox .card.sel').forEach(e => { (rs[e.dataset.t] = rs[e.dataset.t] || []).push(e.getBoundingClientRect()); }); if (S.phase === 'play') G.fly = rs;
   if (byMouse && document.activeElement) document.activeElement.blur(); byMouse = false;
   record({ cards: cs }); G.sel.clear(); Brain.stop();
-  if (S.phase === 'bury') { const from = Object.values(rs).flat(); T.bury(S, cs); G.adv = null; step(); render(); const k = $('.kpile'), q = k && k.getBoundingClientRect().width ? k : $('.tray'); fly(from, Array(6).fill(q)); return; }
+  if (S.phase === 'bury') { Sound.play('bury'); const from = Object.values(rs).flat(); T.bury(S, cs); G.adv = null; step(); render(); const k = $('.kpile'), q = k && k.getBoundingClientRect().width ? k : $('.tray'); fly(from, Array(6).fill(q)); return; }
   if (!lead(S)) { const r = T.resolveThrow(S, 0, cs); if (r.failed) toast(`${NAMES[r.by]} can beat part of your throw, so you lead only ${chips(r.cards)}.`); cs = r.cards; }
   G.adv = null; applyPlay(cs);
 }
-function takeBack() { if (!G || !G.snaps.length) return; const s = G.snaps.pop(); clearTimeout(timer); G.S = s.S; G.dec.length = s.n; G.show = null; G.sweep = false; G.stage = null; G.told = true; G.sel.clear(); G.notes = []; G.last = null; G.over = false; G.take = null; step(); render(); }
-function toast(h) { let e = $('.toast'); if (!e) { e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.innerHTML = h; clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 4500); }
+function takeBack() { if (!G || !G.snaps.length) return; const s = G.snaps.pop(); clearTimeout(timer); G.S = s.S; Sound.play('undo'); G.dec.length = s.n; G.show = null; G.sweep = false; G.stage = null; G.told = true; G.sel.clear(); G.notes = []; G.last = null; G.over = false; G.take = null; step(); render(); }
+function toast(h) { Sound.play('no'); let e = $('.toast'); if (!e) { e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.innerHTML = h; clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 4500); }
 
 /* ---------- table ---------- */
 const SEATS = [[50, 93], [88, 70], [86, 13], [50, 7], [14, 13], [12, 70]], PLAYS = [[50, 75], [73, 51], [73, 30], [50, 24], [27, 30], [27, 51]];
@@ -269,6 +271,8 @@ function hud(S) {
   h += `<div class="two">${S.phase === 'play' || S.phase === 'done' ? `<div class="box">Trick<span class="num">${Math.max(1, S.trickNo + (G.show ? 0 : 1))}</span></div>` : ''}<button class="btn" data-act="menu"><i class="ic gear"></i>Options</button></div>`;
   return `<div class="hud panel">${h}</div>`;
 }
+const KFLIP = i => set.motion === 'no' || Pixel.still() ? 100 + i * 50 : 600 + i * 170; // in step with the turning cards on screen
+const PAN = [0, .5, .45, 0, -.45, -.5]; // where each seat is heard, left to right
 const FROM = [[0, 90], [120, 20], [110, -40], [0, -90], [-110, -40], [-120, 20]];
 function table(S) {
   const ph = phone(), SE = ph ? SEATS_P : SEATS, PL = ph ? PLAYS_P : PLAYS, show = G.show, tr = show || S.trick, B = S.phase === 'play' && S.calls.some(c => c.by < 0) && set.reads === 'yes' ? AI.beliefs(S, 0) : null; let h = '';
@@ -282,7 +286,7 @@ function table(S) {
   if (S.phase !== 'bury' && S.phase !== 'done' && G.stage !== 'kitty') h += `<div data-key="kitty" class="kpile" title="The kitty: six cards face down"><span class="bcard mini">${cback}</span><span class="bcard mini">${cback}</span><span class="bcard mini">${cback}</span><b>Kitty</b></div>`;
   let sc = 0; const np = tr ? show ? show.pts && tr.plays.reduce((a, x) => a + x.cards.filter(t => PT[t]).length, 0) : 0 : 0, gap = Math.min(150, 1300 / Math.max(1, np)); if (tr) tr.gap = gap;
   if (tr) tr.plays.forEach((x, k) => {
-    const n = x.cards.length, sm = vh() <= 790 ? 5 : 0, ov = ph ? n > 1 ? Math.min(-13, 74 / (n - 1) - 37) : 0 : n > 8 ? -33 + sm : n > 4 ? -28 + sm : n > 1 ? -21 + sm : 0, key = S.trickNo - (show ? 1 : 0) + '.' + k, fresh = k === tr.plays.length - 1 && G.entered !== key; if (fresh) { G.entered = key; Pixel.sound('card'); }
+    const n = x.cards.length, sm = vh() <= 790 ? 5 : 0, ov = ph ? n > 1 ? Math.min(-13, 74 / (n - 1) - 37) : 0 : n > 8 ? -33 + sm : n > 4 ? -28 + sm : n > 1 ? -21 + sm : 0, key = S.trickNo - (show ? 1 : 0) + '.' + k, fresh = k === tr.plays.length - 1 && G.entered !== key; if (fresh) { G.entered = key; const ld = tr.plays[0]; Sound.play('card', { n, pan: PAN[x.p], ruff: k > 0 && k === tr.best && S.ctx.es[x.cards[0]] === TRUMP && S.ctx.es[ld.cards[0]] !== TRUMP }); }
     const srt = x.cards.slice().sort((a, b) => (S.ctx.es[b] === TRUMP) - (S.ctx.es[a] === TRUMP) || S.ctx.ord[b] - S.ctx.ord[a] || a - b);
     h += `<div data-key="pl${key}" data-p="${x.p}" class="pl ${k === tr.best ? 'best' : ''} ${x.p ? 'enter' : ''}" style="left:${PL[x.p][0]}%;top:${PL[x.p][1]}%;--fx:${FROM[x.p][0]}px;--fy:${FROM[x.p][1]}px">${srt.map((t, j) => card(t, { small: true, n: j, ml: j ? ov : 0, tilt: n > 1 ? ((j - (n - 1) / 2) * Math.min(4, 14 / n)).toFixed(1) : 0, sd: show && show.fx !== 2 && PT[t] ? 260 + sc++ * gap : undefined })).join('')}${k === 0 ? '<span class="led">Led</span>' : ''}</div>`;
   });
@@ -332,7 +336,7 @@ function memQuestion(S, kinds, asked = []) {
   };
   for (let k = 0; k < 30; k++) { const kd = any(kinds), q = make[kd](); if (q && !asked.includes(q.id)) return Object.assign(q, { kind: kd }); } return null;
 }
-const memScore = (q, ok) => { const m = prog.mem[q.kind] = prog.mem[q.kind] || [0, 0]; m[1]++; if (ok) m[0]++; save('progress', prog); Pixel.sound(ok ? 'chip' : 'pick'); };
+const memScore = (q, ok) => { const m = prog.mem[q.kind] = prog.mem[q.kind] || [0, 0]; m[1]++; if (ok) m[0]++; save('progress', prog); Sound.play(ok ? 'right' : 'wrong'); };
 const memHTML = (q, act) => `<div class="qo mem">${q.o.map((x, i) => `<button class="btn ${q.pick === undefined ? '' : i === q.a ? 'yes' : i === q.pick ? 'no' : ''}" data-act="${act}" data-k="${i}" ${q.pick === undefined ? '' : 'disabled'}>${x}</button>`).join('')}</div>${q.pick === undefined ? '' : `<p class="fb" role="status"><b class="gr ${q.pick === q.a ? 'best' : 'bad'}">${q.pick === q.a ? 'Right.' : 'Not quite.'}</b> ${q.w}</p>`}`;
 /* a quick question every third trick */
 function memCheck() { const q = memQuestion(G.S, ['out', 'out', 'ace', 'ace', 'top', 'joker', 'trump'], G.asked || []); if (!q) return false; G.asked = [...(G.asked || []), q.id].slice(-3); G.mem = q; showMem(); return true; }
@@ -340,8 +344,8 @@ const showMem = () => { const q = G.mem; modal(`<h2>Memory check</h2><p class="m
 /* count the trick's points up, one card at a time */
 function runScore() {
   const sh = G && G.show; if (!sh || sh.fx) return; sh.fx = 1; const g = G, S = G.S, still = set.motion === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches, l = []; for (const x of sh.plays) { const srt = x.cards.slice().sort((a, b) => (S.ctx.es[b] === TRUMP) - (S.ctx.es[a] === TRUMP) || S.ctx.ord[b] - S.ctx.ord[a] || a - b); for (const t of srt) if (PT[t]) l.push(PT[t]); }
-  const w = sh.plays[sh.best].p, side = S.friend[w] ? 'd' : 'a', end = () => { sh.fx = 2; const o = $(`.vs [data-side=${side}]`); if (o && l.length) { o.textContent = S.pts.reduce((a, x, i) => a + (S.friend[i] === (side === 'd') ? x : 0), 0); o.classList.remove('hit'); void o.offsetWidth; o.classList.add('hit'); } const e = $('#tally'); if (e) e.textContent = sh.pts; const b = $('.goal .bar i'); if (b && side === 'a') b.style.width = Math.min(100, S.pts.reduce((a, x, i) => a + (S.friend[i] ? 0 : x), 0) / S.rules.target * 100) + '%'; };
-  if (still || !l.length) return end(); let sum = 0; l.forEach((v, i) => setTimeout(() => { if (G !== g || G.show !== sh) return; sum += v; sh.sum = sum; const e = $('#tally'); if (e) { e.textContent = sum; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } Pixel.sound('chip', i); if (i === l.length - 1) setTimeout(() => { if (G === g && G.show === sh) end(); }, 220); }, 300 + i * sh.gap));
+  const w = sh.plays[sh.best].p, side = S.friend[w] ? 'd' : 'a', end = () => { sh.fx = 2; const o = $(`.vs [data-side=${side}]`); if (o && l.length) { o.textContent = S.pts.reduce((a, x, i) => a + (S.friend[i] === (side === 'd') ? x : 0), 0); o.classList.remove('hit'); void o.offsetWidth; o.classList.add('hit'); } const e = $('#tally'); if (e) e.textContent = sh.pts; if (w === ME) Sound.play('mine'); const b = $('.goal .bar i'); if (b && side === 'a') b.style.width = Math.min(100, S.pts.reduce((a, x, i) => a + (S.friend[i] ? 0 : x), 0) / S.rules.target * 100) + '%'; };
+  if (still || !l.length) return end(); let sum = 0; l.forEach((v, i) => setTimeout(() => { if (G !== g || G.show !== sh) return; sum += v; sh.sum = sum; const e = $('#tally'); if (e) { e.textContent = sum; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } Sound.play('chip', { i }); if (i === l.length - 1) setTimeout(() => { if (G === g && G.show === sh) end(); }, 220); }, 300 + i * sh.gap));
 }
 let boxW = 900;
 /* phone: one line from the coach, which opens the full panel */
@@ -497,10 +501,13 @@ function progressPage() {
   ${Object.keys(prog.mem).length ? `<h2>Memory</h2><div class="bars">${Object.entries(prog.mem).filter(([k]) => MEM[k]).map(([k, v]) => `<div><span>${MEM[k]}</span><span class="tr"><i style="width:${v[0] / v[1] * 100}%"></i></span><b>${Math.round(v[0] / v[1] * 100)}%</b></div>`).join('')}</div>` : ''}
   ${r.length ? `<h2>Recent rounds</h2><table class="plain"><tr><th>Role</th><th>Result</th><th>Attackers' points</th><th>Good plays</th></tr>${r.slice(-8).reverse().map(x => `<tr><td>${x.role}</td><td><span class="gr ${x.won ? 'best' : 'bad'}">${x.won ? 'Won' : 'Lost'}</span></td><td>${x.att}</td><td>${good(x)}</td></tr>`).join('')}</table>` : '<p class="none">Play a round to see how you are doing.</p>'}</div></div>`;
 }
+/* M silences everything, and brings back what was on before */
+function mute() { const on = set.sound !== 'no' || set.music !== 'no'; if (on) { set.was = [set.sound, set.music]; set.sound = set.music = 'no'; } else [set.sound, set.music] = set.was || [DEF.sound, DEF.music]; save('settings', set); style(); if (tab === 'settings') render(); }
 const YN = [['yes', 'On'], ['no', 'Off']];
 const OPTS = {
   game: [['coach', 'Coach', [['guide', 'Every move'], ['hint', 'When I ask'], ['quiet', 'After the round']]], ['foes', 'Opponents', [['easy', 'Relaxed'], ['solid', 'Solid'], ['sharp', 'Sharp']]], ['speed', 'Speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]], ['pause', 'Pause after each trick', YN], ['reads', 'Show friend odds', YN], ['outs', 'Suits players are out of', [['yes', 'Shown'], ['mark', 'I mark them'], ['no', 'Hidden']]], ['quiz', 'Memory checks', YN], ['marks', 'Mark point cards', YN]],
-  display: [['size', 'Size', [['auto', 'Automatic'], ['1', 'Normal'], ['1.15', 'Large'], ['1.3', 'Extra large']]], ['four', 'Suit colours', [['no', 'Standard'], ['yes', 'High contrast']]], ['motion', 'Movement', YN], ['crt', 'Screen lines', YN], ['sound', 'Sound', YN]],
+  display: [['size', 'Size', [['auto', 'Automatic'], ['1', 'Normal'], ['1.15', 'Large'], ['1.3', 'Extra large']]], ['four', 'Suit colours', [['no', 'Standard'], ['yes', 'High contrast']]], ['motion', 'Movement', YN], ['crt', 'Screen lines', YN]],
+  audio: [['sound', 'Sound effects', [['no', 'Off'], ['low', 'Quiet'], ['yes', 'Normal'], ['high', 'Loud']]], ['music', 'Music', [['no', 'Off'], ...Sound.TRACKS]], ['musicVol', 'Music volume', [['low', 'Quiet'], ['mid', 'Normal'], ['high', 'Loud']]]],
   rules: [['target', 'Attackers need', [['120', '120 points'], ['160', '160 points'], ['200', '200 points']]], ['kittyMult', 'Kitty bonus', [['percard', 'Double per card'], ['flat', 'Double']]], ['nextDealer', 'After a win', [['rotate', 'Next winner declares'], ['keep', 'Same declarer']]]]
 };
 const optOf = k => Object.values(OPTS).flat().find(o => o[0] === k);
@@ -510,9 +517,9 @@ function stepper(k) {
   return `<div class="stp" role="group" aria-label="${n}"><button data-act="opt" data-k="${k}" data-j="-1" aria-label="Previous">${ico('iL')}</button><span aria-live="polite">${l[i][1]}</span><button data-act="opt" data-k="${k}" data-j="1" aria-label="Next">${ico('iR')}</button></div>`;
 }
 function settingsPage() {
-  const keys = phone() ? [['Tap', 'Lift a card'], ['Slide', 'Lift several'], ['Double-tap', 'Lift every copy'], ['Tap the table', 'Next trick'], ['Tap the coach', 'See why']] : [['Click', 'Lift a card'], ['Drag', 'Lift several'], ['Double-click', 'Lift every copy'], ['Right-click', 'Put them down'], ['Enter', 'Play'], ['Space', 'Next trick'], ['H', 'Hint'], ['U', 'Take back'], ['Esc', 'Options'], ['F11', 'Full screen']];
+  const keys = phone() ? [['Tap', 'Lift a card'], ['Slide', 'Lift several'], ['Double-tap', 'Lift every copy'], ['Tap the table', 'Next trick'], ['Tap the coach', 'See why']] : [['Click', 'Lift a card'], ['Drag', 'Lift several'], ['Double-click', 'Lift every copy'], ['Right-click', 'Put them down'], ['Enter', 'Play'], ['Space', 'Next trick'], ['H', 'Hint'], ['M', 'Mute'], ['U', 'Take back'], ['Esc', 'Options'], ['F11', 'Full screen']];
   const b = stab === 'bg' ? bgGrid() : stab === 'cards' ? cardGrid() : stab === 'keys' ? `<div class="keys">${keys.map(([a, x]) => `<div><kbd>${a}</kbd>${x}</div>`).join('')}</div>` : OPTS[stab].filter(([k]) => k !== 'size' || !phone()).map(([k, n]) => `<div class="line"><span>${n}</span>${stepper(k)}</div>`).join('') + (stab === 'display' && !phone() ? '<div class="line"><span>Full screen</span><button class="btn sm" data-act="full">Switch</button></div>' : stab === 'rules' && G && !G.over ? '<p class="muted">Changes apply from the next round.</p>' : '');
-  return `<div class="page">${segs('stab', [['game', 'Game'], ['bg', 'Background'], ['cards', 'Cards'], ['display', 'Display'], ['rules', 'House rules'], ['keys', 'Controls']], stab)}<div class="wrap set" data-key="s${stab}">${b}</div></div>`;
+  return `<div class="page">${segs('stab', [['game', 'Game'], ['bg', 'Background'], ['cards', 'Cards'], ['audio', 'Sound'], ['display', 'Display'], ['rules', 'House rules'], ['keys', 'Controls']], stab)}<div class="wrap set" data-key="s${stab}">${b}</div></div>`;
 }
 
 /* ---------- drills ---------- */
@@ -529,7 +536,7 @@ function newDrill(kind) {
   if (kind === 'best') { const at = 1 + rnd(10); d.S = position(S => { if (S.turn !== 0 || S.trickNo < at) return false; const o = AI.options(S, 0); return o.length > 2 && (S.trick.pts > 5 || !S.trick.plays.length || Math.random() < .3); }); d.cands = AI.wide(d.S, 0, 9); adv(2600); }
   if (kind === 'bury' || kind === 'call') { d.S = buildRole('declarer', newSeed()); if (kind === 'call') { T.bury(d.S, AI.buryOptions(d.S, 0, 1)[0].cards); d.cands = AI.callOptions(d.S, 6); } else d.cands = AI.buryOptions(d.S, 0, 5); adv(3200); }
 }
-const drillStat = ok => { const s = prog.drills[drill.kind] = prog.drills[drill.kind] || [0, 0]; s[1]++; if (ok) s[0]++; save('progress', prog); };
+const drillStat = ok => { const s = prog.drills[drill.kind] = prog.drills[drill.kind] || [0, 0]; s[1]++; if (ok) s[0]++; save('progress', prog); Sound.play(ok ? 'right' : 'wrong'); };
 function gradeDrill() {
   const d = drill, id = idOf(d.S, d.choice), fin = res => { const m = res.find(r => idOf(d.S, r) === id), g = Coach.grade(m.loss, m.se); d.done = true; d.res = res; if (g.g === 'best' && res[0] !== m) g.label = 'As good as the best'; d.g = g; drillStat(g.g === 'best' || g.g === 'good'); render(); };
   if (!d.adv.res || !d.adv.done) { d.want = true; render(); return; }
@@ -580,25 +587,26 @@ const cardGrid = () => `<h3 class="gh">Card faces</h3><div class="faces">${Objec
 let mkind = '';
 function modal(html, kind) { let e = $('.modal'); if (!html) { if (e) e.remove(); mkind = ''; return; } if (!e) { e = document.createElement('div'); e.className = 'modal'; e.style.zoom = zoomOf(); document.body.append(e); } const nw = mkind !== kind; mkind = kind; patch(e, `<div class="panel m-${kind}" data-key="${kind}" role="dialog" aria-modal="true">${html}</div>`); if (nw) { const b = e.querySelector('.on,.btn'); if (b) b.focus({ focusVisible: false }); } }
 const picker = (k = 'bg') => modal(`<div class="scr">${k === 'bg' ? bgGrid() : cardGrid()}</div><button class="btn go" data-act="close">Done</button>`, k);
-const menu = () => { if (G.S.phase === 'deal') G.paused = true; modal(`<button class="btn go" data-act="close">Resume</button><button class="btn" data-act="bgs">Background</button><button class="btn" data-act="cards">Cards</button><button class="btn" data-act="mute">Sound ${set.sound === 'yes' ? 'on' : 'off'}</button><button class="btn" data-act="outs">Out of suits: ${{ yes: 'shown', mark: 'I mark', no: 'hidden' }[set.outs]}</button><button class="btn" data-act="tab" data-k="guide">Guide</button><button class="btn" data-act="tab" data-k="settings">Settings</button><button class="btn undo" data-act="quit">Leave round</button>`, 'menu'); };
+const audioBox = () => modal(`<h2>Sound and music</h2>${OPTS.audio.map(([k, n]) => `<div class="line"><span>${n}</span>${stepper(k)}</div>`).join('')}<button class="btn go" data-act="close">Done</button>`, 'audio');
+const menu = () => { if (G.S.phase === 'deal') G.paused = true; modal(`<button class="btn go" data-act="close">Resume</button><button class="btn" data-act="bgs">Background</button><button class="btn" data-act="cards">Cards</button><button class="btn" data-act="audio">Sound and music</button><button class="btn" data-act="outs">Out of suits: ${{ yes: 'shown', mark: 'I mark', no: 'hidden' }[set.outs]}</button><button class="btn" data-act="tab" data-k="guide">Guide</button><button class="btn" data-act="tab" data-k="settings">Settings</button><button class="btn undo" data-act="quit">Leave round</button>`, 'menu'); };
 function back() {
   if ($('.modal')) return modal(); if (tab === 'brief') { tab = brief.k ? 'drill' : 'play'; drill = null; } else if (tab === 'learn' && lesson !== null) lesson = null; else if (tab === 'drill' && drill) { drill = null; Brain.stop(); }
   else if (tab === 'play') { if (G && G.view === 'review') G.view = 'result'; else return; } else return act.tab({ k: 'play' }); render();
 }
-const hint = () => { if (!G || !G.adv || G.show || G.stage || G.S.turn !== ME) return; if (!canShow()) { G.adv.shown = true; ptab = 'coach'; if (G.S.phase === 'call' && G.adv.res) G.calls = null; render(); return; } if (G.adv.res && G.S.phase !== 'call') { if (sheet) { sheet = false; render(); } G.adv.held = true; selectCards(G.sel, G.adv.res[0].cards); renderHand(); } };
+const hint = () => { if (!G || !G.adv || G.show || G.stage || G.S.turn !== ME) return; if (!canShow()) { G.adv.shown = true; ptab = 'coach'; if (G.S.phase === 'call' && G.adv.res) G.calls = null; render(); return; } if (G.adv.res && G.S.phase !== 'call') { if (sheet) { sheet = false; render(); } G.adv.held = true; selectCards(G.sel, G.adv.res[0].cards); Sound.play('hint'); renderHand(); } };
 const act = {
   sheet: () => { sheet = !sheet; render(); }, back, menu, mark: d => { const m = myMarks(+d.k), s = +d.j, i = m.indexOf(s); i < 0 ? m.push(s) : m.splice(i, 1); render(); marker(+d.k); }, marker: d => marker(+d.k), markcheck: () => { G.markSeen = G.S.trickNo + 1; render(); },
   mem: d => { const q = G.mem; if (!q || q.pick !== undefined) return; q.pick = +d.k; memScore(q, q.pick === q.a); showMem(); }, dmem: d => { const q = drill.q; if (q.pick !== undefined) return; q.pick = +d.k; const ok = q.pick === q.a; drill.right = (drill.right || 0) + ok; memScore(q, ok); drillStat(ok); render(); },
   dnext: () => { const d = drill; d.i++; if (d.i >= d.S.history.length) d.i >= d.S.history.length + 4 ? d.done = true : d.q = memQuestion(d.S, ['out', 'out', 'ace', 'joker'], d.asked) || memQuestion(d.S, ['ace', 'joker']); if (d.q && !d.done) d.asked.push(d.q.id); render(); },
   outs: () => { act.opt({ k: 'outs', j: 1 }); menu(); },
   close: () => { modal(); if (G && G.mem) { G.mem = null; if (tab === 'play') { step(); render(); } return; } if (G && G.paused && tab === 'play') render(); }, exit: () => window.runtime.Quit(), brief: d => { brief = d.r ? { r: d.r } : { k: d.k }; tab = 'brief'; render(); }, open: d => { open.has(d.k) ? open.delete(d.k) : open.add(d.k); render(); },
-  opt: d => { const l = optOf(d.k)[2], i = l.findIndex(x => x[0] === String(set[d.k])); set[d.k] = l[(i + +d.j + l.length) % l.length][0]; save('settings', set); style(); render(); }, stab: d => { stab = d.k; render(); $('.page').scrollTop = 0; }, gtab: d => { gtab = d.k; render(); $('.page').scrollTop = 0; },
+  opt: d => { const l = optOf(d.k)[2], i = l.findIndex(x => x[0] === String(set[d.k])); set[d.k] = l[(i + +d.j + l.length) % l.length][0]; save('settings', set); style(); render(); if (mkind === 'audio') audioBox(); }, stab: d => { stab = d.k; render(); $('.page').scrollTop = 0; }, gtab: d => { gtab = d.k; render(); $('.page').scrollTop = 0; },
   pickcall: d => callPicker(+d.k), cset: d => { const l = tab === 'drill' ? drill.calls : G.calls, i = +d.k; if (tab !== 'drill') l.auto = false; l[i].t = +d.t; render(); callPicker(i); },
   tab: d => { modal(); tab = d.k; if (tab === 'learn') lesson = null; if (tab === 'drill') drill = null; clearTimeout(timer); render(); if (tab === 'play' && G && !G.over) { if (G.S.turn === ME && !G.show && !G.stage && G.adv && G.adv.res) return; step(); } },
   start: d => startGame(d.r), resume, quit: () => { modal(); tab = 'play'; if (G && !G.over && G.S.phase === 'play' && !G.show && G.S.turn === ME) persist(); Brain.stop(); clearTimeout(timer); G = null; render(); },
   card: (d, e) => { if (e.detail === 0) pickCard(d.t, d.i); }, // keyboard; the mouse is handled below
   bgs: () => picker(), cards: () => picker('cards'), setface: d => { set.face = d.k; act.relook(); }, setback: d => { set.back = d.k; act.relook(); }, relook: () => { save('settings', set); look(); if (mkind === 'cards') picker('cards'); if (tab === 'settings') render(); }, setbg: d => { set.bg = d.k; save('settings', set); Pixel.setBg(d.k); if (mkind === 'bg') picker(); if (tab === 'settings') render(); },
-  mute: () => { set.sound = set.sound === 'yes' ? 'no' : 'yes'; save('settings', set); style(); if (mkind === 'menu') menu(); }, full: fullscreen,
+  audio: () => audioBox(), full: fullscreen,
   clear: () => { G.sel.clear(); renderHand(); }, doplay: doPlay, usebest: hint, hint, undo: takeBack, cont,
   bid: d => { const S = G.S, t = +d.t, b = T.bidOptions(S, 0).find(x => x.t === t && x.n === +d.n); if (b) { T.doBid(S, b); G.paused = false; G.passed = true; render(); step(); } }, pass: () => { G.passed = true; step(); }, pause: () => { G.paused = !G.paused; render(); step(); },
   skipdeal: () => { const S = G.S; clearTimeout(timer); while (S.phase === 'deal') { const e = T.dealOne(S); if (e.p) aiBid(S, e.p); } render(); step(); }, stage: nextStage,
@@ -606,28 +614,31 @@ const act = {
   ptab: d => { ptab = d.k; render(); }, review: () => { G.view = 'review'; G.rk = 0; render(); }, result: () => { G.view = 'result'; render(); }, rk: d => { G.rk = +d.k; render(); }, replay,
   next: () => { if (G.role === 'full') { const n = T.nextRound(G.S); startGame('full', n.champions.length ? {} : { levels: n.levels, declarer: n.declarer }); } else startGame(G.role); },
   lesson: d => { lesson = d.k === '' ? null : +d.k; render(); }, golesson: d => { tab = 'learn'; lesson = +d.k; render(); },
-  ans: (d, e, b) => { const L = LESSONS[lesson], q = L.quiz[+d.q], ok = +d.j === q.a, box = b.closest('[data-q].btn') ? b.parentNode.parentNode : null; [...b.parentNode.children].forEach((x, i) => x.className = 'btn ' + (ok && i === q.a ? 'yes' : i === +d.j ? 'no' : '')); box.querySelector('.fb').innerHTML = ok ? '<b class="gr best">Right.</b> ' + rich(q.w) : '<b class="gr bad">Not quite.</b> Try the other answer' + (q.o.length > 2 ? 's.' : '.'); if (ok) { b.dataset.ok = 1; if (document.querySelectorAll('.quiz .yes').length === L.quiz.length) { prog.lessons[L.id] = 1; save('progress', prog); Pixel.sound('win'); } } },
+  ans: (d, e, b) => { const L = LESSONS[lesson], q = L.quiz[+d.q], ok = +d.j === q.a; Sound.play(ok ? 'right' : 'wrong'); const box = b.closest('[data-q].btn') ? b.parentNode.parentNode : null; [...b.parentNode.children].forEach((x, i) => x.className = 'btn ' + (ok && i === q.a ? 'yes' : i === +d.j ? 'no' : '')); box.querySelector('.fb').innerHTML = ok ? '<b class="gr best">Right.</b> ' + rich(q.w) : '<b class="gr bad">Not quite.</b> Try the other answer' + (q.o.length > 2 ? 's.' : '.'); if (ok) { b.dataset.ok = 1; if (document.querySelectorAll('.quiz .yes').length === L.quiz.length) { prog.lessons[L.id] = 1; save('progress', prog); setTimeout(() => Sound.play('lesson'), 280); } } },
   drill: d => { tab = 'drill'; newDrill(d.k); render(); },
   dwin: d => { drill.pick = +d.k; drill.done = true; drillStat(drill.pick === drill.tr.plays[drill.tr.best].p); render(); }, dhi: d => { drill.pick = +d.k; drill.done = true; drillStat(drill.pick === drill.ans); render(); },
   dcheck: () => { const c = T.checkFollow(drill.S.ctx, drill.S.hands[0], drill.S.trick, selCards(drill.sel)); if (!drill.counted) { drill.counted = true; drillStat(c.ok); } drill.fb = c.ok ? '<b class="gr best">Legal.</b> You matched the suit and as much of the shape as you could.' : '<b class="gr bad">Not legal.</b> ' + c.why; if (c.ok) drill.done = true; render(); },
   dsub: () => { const d = drill; if (d.want) return; if (d.kind === 'call') { const c = d.calls; if (c[0].t === c[1].t) return toast('Call two different cards.'); d.choice = { calls: c }; } else { const cs = selCards(d.sel); let why = ''; if (d.kind === 'bury') why = cs.length === 6 ? '' : `Choose 6 cards. You have picked ${cs.length}.`; else if (d.S.trick.plays.length) { const c = T.checkFollow(d.S.ctx, d.S.hands[0], d.S.trick, cs); why = c.ok ? '' : c.why; } else why = !cs.length ? 'Choose a card or shape to lead.' : T.uniform(d.S.ctx, cs) < 0 ? 'Lead cards from one suit only.' : ''; if (why) { d.fb = why; return render(); } d.choice = { cards: cs }; } gradeDrill(); }
 };
+/* what each kind of button sounds like. Those that lead straight to a sound of their own stay quiet. */
+const CLICK = { card: 0, cont: 0, start: 'start', replay: 0, next: 'start', resume: 'start', doplay: 0, docall: 0, undo: 0, usebest: 0, stage: 'tick', clear: 'drop', opt: 'tick', stab: 'tick', gtab: 'tick', ptab: 'tick', cset: 'pick', setface: 'flip', setback: 'flip', setbg: 'tick', mark: 'tick', back: 'back', quit: 'back', menu: 'open', marker: 'open', pickcall: 'open', audio: 'open', bgs: 'open', cards: 'open', sheet: 'slip', close: 'close', tab: 'page', brief: 'page', golesson: 'page', lesson: 'page', review: 'page', result: 'page', rk: 'flip', drill: 'start', ans: 0, mem: 0, dmem: 0, dwin: 0, dhi: 0, dcheck: 0, bid: 'bid' };
+const press = k => { const s = CLICK[k] === undefined ? 'btn' : CLICK[k]; if (s) Sound.play(s); };
 let isFull = false; function fullscreen() { const r = window.runtime; if (r && r.WindowFullscreen) { isFull ? r.WindowUnfullscreen() : r.WindowFullscreen(); isFull = !isFull; } else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => { }); }
 /* choosing cards: click, drag across several, or double-click for every copy */
 const mySel = () => tab === 'drill' ? (drill && !drill.done && !drill.want && ['legal', 'best', 'bury'].includes(drill.kind) ? drill.sel : null) : tab === 'play' && G && !G.show && !G.stage && G.S.turn === ME && ['play', 'bury'].includes(G.S.phase) ? G.sel : null;
 const redraw = () => tab === 'drill' ? render() : renderHand();
-function pickCard(t, i, on) { const s = mySel(); if (!s) return; const k = t + ':' + i, want = on === undefined ? !s.has(k) : on; if (want === s.has(k)) return; want ? s.add(k) : s.delete(k); Pixel.sound('pick'); redraw(); }
+function pickCard(t, i, on) { const s = mySel(); if (!s) return; const k = t + ':' + i, want = on === undefined ? !s.has(k) : on; if (want === s.has(k)) return; want ? s.add(k) : s.delete(k); Sound.play(want ? 'pick' : 'drop'); redraw(); }
 let drag = null, byMouse = false;
 document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('button.card'); if (!c || e.button) return; const s = mySel(); if (!s) return; if (c.hasPointerCapture && c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId); byMouse = true; drag = !s.has(c.dataset.t + ':' + c.dataset.i); pickCard(c.dataset.t, c.dataset.i, drag); });
 document.addEventListener('pointermove', e => { if (drag === null) return; if (!e.buttons) { drag = null; return; } const n = document.elementFromPoint(e.clientX, e.clientY), c = n && n.closest('button.card'); if (c) pickCard(c.dataset.t, c.dataset.i, drag); });
 addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
-document.addEventListener('dblclick', e => { const c = e.target.closest('button.card'), s = mySel(); if (!c || !s) return; const h = (tab === 'drill' ? drill.S : G.S).hands[0][c.dataset.t]; for (let i = 0; i < h; i++) s.add(c.dataset.t + ':' + i); redraw(); });
-document.addEventListener('contextmenu', e => { if (e.target.closest('.handbox') && mySel()) { e.preventDefault(); if (e.pointerType === 'touch') return; mySel().clear(); redraw(); } });
-document.addEventListener('click', e => { if (e.target.classList.contains('modal')) return act.close(); const b = e.target.closest('[data-act]'); if (b && !b.disabled && act[b.dataset.act]) b.dataset.act === 'card' || b.dataset.act === 'cont' || Pixel.sound('btn'), e.detail && tab === 'play' && G && b.blur(), act[b.dataset.act](b.dataset, e, b); });
+document.addEventListener('dblclick', e => { const c = e.target.closest('button.card'), s = mySel(); if (!c || !s) return; const h = (tab === 'drill' ? drill.S : G.S).hands[0][c.dataset.t]; for (let i = 0; i < h; i++) s.add(c.dataset.t + ':' + i); if (h > 1) Sound.play('pick'); redraw(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest('.handbox') && mySel()) { e.preventDefault(); if (e.pointerType === 'touch') return; if (mySel().size) Sound.play('drop'); mySel().clear(); redraw(); } });
+document.addEventListener('click', e => { if (e.target.classList.contains('modal')) return act.close(); const b = e.target.closest('[data-act]'); if (b && !b.disabled && act[b.dataset.act]) press(b.dataset.act), e.detail && tab === 'play' && G && b.blur(), act[b.dataset.act](b.dataset, e, b); });
 document.addEventListener('keydown', e => {
   if (e.key === 'F11') { e.preventDefault(); return fullscreen(); } if ($('.modal')) { if (e.key === 'Escape') act.close(); return; } if (e.key === 'Escape' && (tab !== 'play' || G && G.view === 'review')) return back();
   if (tab === 'play' && G && G.view === 'review' && G.over && /^Arrow(Left|Right)$/.test(e.key)) { const n = (G.rk || 0) + (e.key === 'ArrowRight' ? 1 : -1); if (n >= 0 && n < G.S.history.length) { G.rk = n; render(); } return; }
-  if (tab !== 'play' || !G || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'm' && !e.repeat) return mute(); if (tab !== 'play' || !G) return;
   if ((k === ' ' || k === 'enter') && G.stage) { e.preventDefault(); nextStage(); } else if (k === ' ' && G.show) { e.preventDefault(); cont(); } else if (k === 'enter' && G.sel.size && !(e.target.dataset && e.target.dataset.act && e.target.dataset.act !== 'card')) { e.preventDefault(); doPlay(); } else if (k === 'h') hint(); else if (k === 'u') takeBack(); else if (k === 'escape' && !G.over) menu(); else if ((k === 'enter' || k === ' ') && e.target.dataset && e.target.dataset.act === 'marker') { e.preventDefault(); marker(+e.target.dataset.k); }
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });

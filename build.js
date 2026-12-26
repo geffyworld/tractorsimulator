@@ -13,7 +13,7 @@ const html = `<!DOCTYPE html>
 <body><header></header><main></main><div id="turn">Turn your phone upright to play</div><noscript>Tractor needs JavaScript to run.</noscript>
 <script id="core">${src('engine.js')}\n${src('ai.js')}</script>
 <script>${src('coach.js')}\n${src('content.js')}</script>
-<script>${src('pixel.js')}\n${src('ui.js')}</script>
+<script>${src('pixel.js')}\n${src('audio.js')}\n${src('ui.js')}</script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));</script>
 </body></html>
 `;

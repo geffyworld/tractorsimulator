@@ -1,4 +1,4 @@
-/* Pixel art, moving background, sound. All original and drawn from the data below. */
+/* Pixel art and moving background. All original and drawn from the data below. */
 const Pixel = (() => {
   const A = {
     su0: ['....#....', '...###...', '..#####..', '.#######.', '#########', '#########', '.##.#.##.', '....#....', '...###...'],
@@ -115,13 +115,5 @@ A.tractor = ['..........##....', '.#######..##....', '.#.....#..##....', '.#....
   function thumb(k) { if (!draw) return ''; if (!thumbs) { thumbs = {}; for (const x in BGS) { draw(21, x, 480, 300); thumbs[x] = cv.toDataURL(); } dirty = true; frame.w = ''; draw(clock); } return thumbs[k]; }
   requestAnimationFrame(frame);
 
-  /* sound: short synthesised blips */
-  let ac = null, on = true;
-  const tone = (f, len, type, vol, at = 0, to = 0) => { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); };
-  function sound(k, n = 0) {
-    if (!on || !navigator.userActivation || !navigator.userActivation.hasBeenActive) return; try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
-    if (k === 'card') tone(190, .07, 'triangle', .13, 0, 90); else if (k === 'pick') tone(420, .045, 'triangle', .07, 0, 560); else if (k === 'chip') tone(392 * Math.pow(2, Math.min(n, 14) / 12), .11, 'square', .03); else if (k === 'btn') tone(260, .05, 'square', .025, 0, 200);
-    else if (k === 'reveal') [440, 660, 880].forEach((f, i) => tone(f, .16, 'square', .035, i * .07)); else if (k === 'sweep') tone(150, .16, 'triangle', .09, 0, 320); else if (k === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'square', .035, i * .09)); else if (k === 'lose') [330, 277, 220].forEach((f, i) => tone(f, .26, 'triangle', .09, i * .14));
-  }
-  return { BGS, setBg, thumb, still, mood: m => { want = MOODS[m].map(rgb); }, set: o => { moving = o.motion; on = o.sound; document.body.classList.toggle('still', !o.motion); document.body.classList.toggle('crt', o.crt); }, sound };
+  return { BGS, setBg, thumb, still, mood: m => { want = MOODS[m].map(rgb); }, set: o => { moving = o.motion; document.body.classList.toggle('still', !o.motion); document.body.classList.toggle('crt', o.crt); } };
 })();

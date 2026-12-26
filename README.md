@@ -1,4 +1,4 @@
-# Tractor Coach
+# Tractor
 
 A website that teaches the Chinese card game Tractor (拖拉机), in the finding friends version with four decks and six players. Play full rounds against computer players while a coach suggests each move and explains why. It also has lessons, drills and a strategy guide.
 

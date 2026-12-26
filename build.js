@@ -6,11 +6,11 @@ const about = 'Learn the Chinese card game Tractor. Play full rounds while a coa
 
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tractor Coach</title><meta name="description" content="${about}">
-<meta property="og:title" content="Tractor Coach"><meta property="og:description" content="${about}"><meta property="og:type" content="website">
-<meta name="theme-color" content="#26333a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Tractor Coach">
+<title>Tractor</title><meta name="description" content="${about}">
+<meta property="og:title" content="Tractor"><meta property="og:description" content="${about}"><meta property="og:type" content="website">
+<meta name="theme-color" content="#26333a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Tractor">
 <style>${font(10)}${font(15)}${src('style.css')}</style></head>
-<body><header></header><main></main><div id="turn">Turn your phone upright to play</div><noscript>Tractor Coach needs JavaScript to run.</noscript>
+<body><header></header><main></main><div id="turn">Turn your phone upright to play</div><noscript>Tractor needs JavaScript to run.</noscript>
 <script id="core">${src('engine.js')}\n${src('ai.js')}</script>
 <script>${src('coach.js')}\n${src('content.js')}</script>
 <script>${src('pixel.js')}\n${src('ui.js')}</script>

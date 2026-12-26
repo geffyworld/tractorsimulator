@@ -1,6 +1,6 @@
 {
-  "name": "Tractor Coach",
-  "short_name": "Tractor Coach",
+  "name": "Tractor",
+  "short_name": "Tractor",
   "description": "Learn the Chinese card game Tractor with a coach that explains every move.",
   "start_url": "./",
   "scope": "./",

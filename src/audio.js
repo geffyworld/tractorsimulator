@@ -59,6 +59,7 @@ const Sound = (() => {
     hint: () => { flick(0, .5); bell(.02, 79, .03, .25); bell(.09, 84, .03, .35); },
     // a play: heavier with more cards, brighter when a side suit is trumped
     card: o => { const n = Math.min(o.n || 1, 5), p = o.pan || 0; for (let i = 0; i < n; i++) slap(i * .035, (i ? .5 : .85) + (i === n - 1 ? .15 : 0), p); if (n > 2) thud(n * .035, .2, p, 95); if (o.ruff) { tone(.03, 220, .2, 'sawtooth', .035, 440, p); bell(.08, 76, .04, .35, p); } },
+    tractor: () => { for (let i = 0; i < 9; i++) { tone(i * .085, 78 + (i % 2) * 14, .075, 'sawtooth', .05, 60, -.6 + i * .15); paper(i * .085, .05, 380, .11, 0, -.6 + i * .15); } bell(.1, 72, .03, .3); bell(.5, 79, .035, .4); },
     turn: () => { bell(.26, 76, .026, .3); bell(.36, 81, .026, .4); },
     sweep: () => { slide(0, .24, 1.1); for (let i = 0; i < 4; i++) flick(.05 + i * .035, .4); thud(.24, .13); },
     mine: () => { bell(0, 72, .035, .25); bell(.07, 76, .035, .25); bell(.14, 79, .04, .45); },

@@ -15,14 +15,15 @@ const AI = (() => {
   }
 
   /* who is probably on the declarer's side? */
+  const HOLD = 0.55; // how often holding one copy of a called card ends with you claiming the spot
   function beliefs(S, p) {
     const open = S.calls.filter(c => c.by < 0), pd = Array(6).fill(0); let my = S.friend[p] ? 1 : 0, taken = 0;
     // anyone holding an open called card can join by showing it first
-    if (p !== S.declarer) for (const c of open) { const m = S.hands[p][c.t]; if (!m) continue; const q = 4 - S.played[c.t] - m > 0 ? .72 : .97; taken += q; if (!S.friend[p]) my = 1 - (1 - my) * (1 - q); }
+    if (p !== S.declarer) for (const c of open) { const m = S.hands[p][c.t]; if (!m) continue; const q = 4 - S.played[c.t] - m > 0 ? HOLD : .9; taken += q; if (!S.friend[p]) my = 1 - (1 - my) * (1 - q); }
     const slots = Math.max(0, open.length - taken), unk = [], can = open.filter(c => S.played[c.t] + S.hands[p][c.t] < 4);
     for (let q = 0; q < 6; q++) if (q === p) pd[q] = my; else if (S.friend[q]) pd[q] = 1; else if (slots > 0 && can.some(c => !S.voids[q][S.ctx.es[c.t]])) unk.push(q);
     if (unk.length) {
-      const w = unk.map(q => Math.exp(Math.max(-2, Math.min(2, S.signal[q] * .9)))), sum = w.reduce((a, b) => a + b, 0);
+      const w = unk.map(q => Math.exp(Math.max(-2, Math.min(2, S.signal[q] * .6)))), sum = w.reduce((a, b) => a + b, 0);
       unk.forEach((q, i) => pd[q] = Math.min(.93, slots * w[i] / sum));
     }
     const side = my >= .5 ? 1 : 0;
@@ -52,8 +53,9 @@ const AI = (() => {
     const pickK = (k, max) => { let g = 0; while (g < max) { let b = -1, bc = 1e9; for (const t of ctx.by[s]) if (c[t] >= k) { const x = k * cost(t) + (c[t] - k) * tupleBreak * 2; if (x < bc) { bc = x; b = t; } } if (b < 0) break; for (let i = 0; i < k; i++) out.push(b); c[b] -= k; g++; } return g; };
     for (const q of tr.comps) {
       if (q.k === 1) continue;
-      if (q.len > 1) { const l = T.shapes(ctx, c, s, q.k, q.len); if (l.length) { let b = null, bc = 1e9; for (const x of l) { let y = 0; for (const t of x.cards) y += cost(t); if (y < bc) { bc = y; b = x; } } for (const t of b.cards) { c[t]--; out.push(t); } continue; } }
-      if (q.k === 2) pickK(2, q.len); else if (q.k === 3) { const a = pickK(3, q.len); pickK(2, q.len - a); } else { const a = pickK(4, q.len), b = pickK(3, q.len - a); pickK(2, 2 * (q.len - a - b)); }
+      const run = len => { const l = T.shapes(ctx, c, s, q.k, len); let b = null, bc = 1e9; for (const x of l) { let y = 0; for (const t of x.cards) y += cost(t); if (y < bc) { bc = y; b = x; } } if (b) for (const t of b.cards) { c[t]--; out.push(t); } return !!b; };
+      let got = 0; if (q.len > 1) { if (run(q.len)) continue; if (ctx.sub) for (let len = q.len - 1; len > 1; len--) while (q.len - got >= len && run(len)) got += len; }
+      if (q.k === 2) pickK(2, q.len - got); else if (q.k === 3) { const a = got + pickK(3, q.len - got); pickK(2, q.len - a); } else { const a = got + pickK(4, q.len - got), b = pickK(3, q.len - a); pickK(2, 2 * (q.len - a - b)); }
     }
     if (out.length < n) {
       const pool = []; for (const t of ctx.by[s]) for (let i = 0; i < c[t]; i++) pool.push([cost(t) + (c[t] - 1 - i) * tupleBreak, t]);
@@ -71,6 +73,8 @@ const AI = (() => {
     if (have === n) return out;
     if (points(h) > 0) add(build(S, p, t => keep(ctx, t) * .35 - PT[t] * 3), 'feed');
     if (cnt) add(build(S, p, t => keep(ctx, t) + PT[t] * 2 + (ctx.es[t] === TRUMP ? 6 : cnt[ctx.es[t]] * .5)), 'void');
+    // showing a called card claims the friend spot, even as a discard
+    if (p !== S.declarer && !S.friend[p]) for (const c of S.calls) if (c.by < 0 && h[c.t]) { const cs = build(S, p, t => t === c.t ? -500 : keep(ctx, t) + PT[t] * 3, 0); if (cs.includes(c.t)) add(cs, 'join'); }
     if (tr.comps.length === 1 && tr.comps[0].len === 1 && have > n) for (const c of S.calls) if (c.by < 0 && ctx.es[c.t] === s && h[c.t] >= n) add(Array(n).fill(c.t), 'call');
     if (have > n || (have === 0 && s !== TRUMP)) {
       const ws = have ? s : TRUMP;
@@ -119,13 +123,13 @@ const AI = (() => {
     const total = tr.pts + pc + left * tr.n * 1.4;
     let v = (1 - pe) * a * total - pe * total * (a > 0 ? 1 : .8) - keepSum(ctx, h, cs) * (S.trickNo > 24 ? .8 : 1);
     if (wins) v += 3 * (1 - pe);
-    if (B.my >= .5 && !S.friend[p]) for (const c of B.open) if (cs.includes(c.t)) v += 4;
+    if (B.my >= .5 && !S.friend[p]) for (const c of B.open) if (cs.includes(c.t)) v += JOIN;
     v -= burns(S, p, cs);
     cand.info = { wins, pe, w, a, pc, total }; return v;
   }
 
   /* a declarer who shows a called card first uses up that friend spot */
-  const BURN = 100, burns = (S, p, cs) => p !== S.declarer ? 0 : S.calls.reduce((a, c) => a + (c.by < 0 && cs.includes(c.t) ? BURN : 0), 0);
+  const JOIN = 16, BURN = 100, burns = (S, p, cs) => p !== S.declarer ? 0 : S.calls.reduce((a, c) => a + (c.by < 0 && cs.includes(c.t) ? BURN : 0), 0);
   function genLead(S, p, U) {
     const ctx = S.ctx, h = S.hands[p], out = [], seen = new Set();
     const add = (cs, tag) => { cs = cs.slice().sort((a, b) => a - b); const k = key(cs); if (!seen.has(k)) { seen.add(k); out.push({ cards: cs, tag }); } };
@@ -148,7 +152,7 @@ const AI = (() => {
     const th = threat(S, p, U, s, comps, comps[0].top, false, f); let no = 1, nE = 1, eAll = 0, eAlly = 0;
     for (let j = 1; j < 6; j++) { const r = (p + j) % 6, x = th(r) * .95; no *= 1 - x; nE *= 1 - x * (1 - B.pd2[r]); eAll += x; eAlly += x * B.pd2[r]; }
     const total = pc + n * 7.5, pMine = no, al = eAll ? eAlly / eAll : 0;
-    let v = pMine * (total + 3) + (1 - pMine) * total * (2 * al - 1) * .75 - keepSum(ctx, h, cs) * .7;
+    let v = pMine * (total + 3) + (1 - pMine) * total * (2 * al - 1) * .75 - keepSum(ctx, h, cs) * (p === S.declarer ? .35 : .7); // measured: a declarer gains by leading strong cards sooner
     if (B.my >= .5 && !S.friend[p]) for (const c of B.open) if (cs.includes(c.t)) v += 7;
     if (s === TRUMP) { const mine = T.suitCount(ctx, h, TRUMP), avg = U.uT * f; if (B.side && mine > avg * 1.2) v += n > 1 ? 5 : 1; else v -= 4; }
     else if (T.suitCount(ctx, h, s) === n && T.suitCount(ctx, h, TRUMP) > 3) v += 2.5;
@@ -172,7 +176,10 @@ const AI = (() => {
     const add = cs => { const k = key(cs); if (!seen.has(k)) { seen.add(k); l.push({ cards: cs, tag: 'try' }); } };
     for (let t = 0; t < 54; t++) if (h[t]) { if (lead) { add([t]); if (h[t] > 1) add([t, t]); if (h[t] > 2) add(Array(h[t]).fill(t)); } else if (h[t] >= tr.n) { const cs = Array(tr.n).fill(t); if (T.checkFollow(S.ctx, h, tr, cs).ok) add(cs); } }
     for (const c of l) c.v = lead ? scoreLead(S, p, c, B, U) : scoreFollow(S, p, c, B, U);
-    return l.sort((a, b) => b.v - a.v).slice(0, max);
+    l.sort((a, b) => b.v - a.v); const top = l.slice(0, max);
+    // joining the declarer changes everything, so the best way to do it is always compared
+    if (p !== S.declarer && !S.friend[p]) { const joins = c => S.calls.some(k => k.by < 0 && c.cards.includes(k.t)); if (!top.some(joins)) { const j = l.find(joins); if (j) top.push(j); } }
+    return top;
   }
   function choose(S, p, rnd, noise = 0) {
     const l = options(S, p); if (l.length === 1 || !noise) return l[0].cards;
@@ -185,11 +192,13 @@ const AI = (() => {
     for (const t of ctx.by[TRUMP]) { if (ctx.ord[t] >= 12) hi += h[t]; if (h[t] > 1) sets += h[t] - 1; }
     return { n, avg, N, hi, sets, score: n / avg + hi * .025 + sets * .012 - .04 };
   }
+  const NTX = 0.8, BID0 = 1.25;
   function chooseBid(S, p) {
     if (S.handN[p] < 9) return null; const o = T.bidOptions(S, p); let best = null, bs = 0;
-    for (const b of o) { const r = bidRead(S, p, b.trump); const x = r.score - (b.n - 1) * .03; if (!best || x > bs) { best = b; bs = x; } }
-    if (!best) return null; const fixed = S.fixedDeclarer; let need = 1.32 - S.handN[p] * .004 + (S.bid ? .06 : 0);
-    if (fixed >= 0 && fixed !== p) need += .12; if (S.phase === 'finalbid' && !S.bid) need = fixed >= 0 && fixed !== p ? 1.2 : 1.02;
+    // with only 24 trumps in no trump, a few jokers look like a long holding. Ask for clearly more before giving up a trump suit
+    for (const b of o) { const r = bidRead(S, p, b.trump); const x = r.score - (b.n - 1) * .03 - (b.trump < 0 ? NTX : 0); if (!best || x > bs) { best = b; bs = x; } }
+    if (!best) return null; const fixed = S.fixedDeclarer; let need = BID0 - S.handN[p] * .004 + (S.bid ? .06 : 0);
+    if (fixed >= 0 && fixed !== p) need += .12; if (S.phase === 'finalbid' && !S.bid) need = fixed >= 0 && fixed !== p ? 1.1 : .85;
     return bs >= need ? best : null;
   }
 
@@ -239,13 +248,16 @@ const AI = (() => {
   }
 
   /* ---- imagining the hidden hands ---- */
+  const KPT = .12; // how much likelier a pointless side card is to be buried than one worth points
   function sample(S, p, rnd) {
     const W = T.clone(S), { u } = unseen(S, p), ctx = S.ctx, own = p === S.declarer && S.phase !== 'bury', cap = S.handN.slice(); cap[p] = 0; const keepK = own || p === S.declarer;
     for (let q = 0; q < 6; q++) if (q !== p) W.hands[q] = new Uint8Array(54);
     const give = (q, t) => { W.hands[q][t]++; cap[q]--; u[t]--; };
     if (!keepK) { // everyone saw the kitty, so those cards are still with the declarer or buried. The other buried cards are most likely cheap side cards
-      const like = t => ctx.es[t] === TRUMP ? .03 : ctx.ord[t] >= 11 ? .12 : PT[t] ? .4 : 1, pool = [], fk = S.fromKitty; W.kitty = [];
-      if (fk) for (let t = 0; t < 54; t++) for (let i = 0; i < fk[t] && u[t]; i++) if (W.kitty.length < 6 && rnd() < like(t) * .6 || !cap[S.declarer]) { if (W.kitty.length < 6) { W.kitty.push(t); u[t]--; } } else give(S.declarer, t);
+      const like = t => ctx.es[t] === TRUMP ? .03 : ctx.ord[t] >= 11 ? .12 : PT[t] ? KPT : 1, pool = [], fk = S.fromKitty; W.kitty = [];
+      // a kitty card in a suit the declarer has run out of can only have been buried
+      if (fk) for (let t = 0; t < 54; t++) if (S.voids[S.declarer][ctx.es[t]]) for (let i = 0; i < fk[t] && u[t] && W.kitty.length < 6; i++) { W.kitty.push(t); u[t]--; }
+      if (fk) for (let t = 0; t < 54; t++) if (!S.voids[S.declarer][ctx.es[t]]) for (let i = 0; i < fk[t] && u[t]; i++) if (W.kitty.length < 6 && rnd() < like(t) * .6 || !cap[S.declarer]) { if (W.kitty.length < 6) { W.kitty.push(t); u[t]--; } } else give(S.declarer, t);
       for (let t = 0; t < 54; t++) { const w = like(t); for (let i = 0; i < u[t]; i++) pool.push([Math.pow(rnd(), 1 / w), t]); }
       pool.sort((a, b) => b[0] - a[0]); for (const x of pool.slice(0, 6 - W.kitty.length)) { W.kitty.push(x[1]); u[x[1]]--; }
     }
@@ -256,10 +268,12 @@ const AI = (() => {
     const open = [0, 1, 2, 3, 4].map(s => { let k = 0; for (let q = 0; q < 6; q++) if (q !== p && !S.voids[q][s]) k++; return k; });
     cards.sort((a, b) => open[ctx.es[a]] - open[ctx.es[b]]);
     for (const t of cards) {
-      const s = ctx.es[t]; let no = lacks.includes(t) ? S.declarer : -1, tot = 0; for (let q = 0; q < 6; q++) if (cap[q] > 0 && !S.voids[q][s] && q !== no) tot += cap[q];
+      const s = ctx.es[t]; let no = lacks.includes(t) ? S.declarer : -1, tot = 0, sets = true; for (let q = 0; q < 6; q++) if (cap[q] > 0 && !S.voids[q][s] && q !== no && W.hands[q][t] < S.maxT[q][s]) tot += cap[q];
+      // nobody can take it without holding a set they have shown they lack: let that go rather than break the deal
+      if (!tot) { sets = false; for (let q = 0; q < 6; q++) if (cap[q] > 0 && !S.voids[q][s] && q !== no) tot += cap[q]; }
       if (!tot && no >= 0) { no = -1; if (cap[S.declarer] > 0 && !S.voids[S.declarer][s]) tot = cap[S.declarer]; }
       let pick = -1;
-      if (tot) { let r = rnd() * tot; for (let q = 0; q < 6; q++) if (cap[q] > 0 && !S.voids[q][s] && q !== no) { r -= cap[q]; if (r < 0) { pick = q; break; } } }
+      if (tot) { let r = rnd() * tot; for (let q = 0; q < 6; q++) if (cap[q] > 0 && !S.voids[q][s] && q !== no && (!sets || W.hands[q][t] < S.maxT[q][s])) { r -= cap[q]; if (r < 0) { pick = q; break; } } }
       if (pick < 0) { // only a player known to be void has room: swap with someone who can take it
         let z = -1; for (let q = 0; q < 6; q++) if (cap[q] > 0) z = q; if (z < 0) break; pick = z;
         for (let q = 0; q < 6 && pick === z; q++) if (q !== p && q !== z && !S.voids[q][s]) for (let x = 0; x < 54; x++) if (W.hands[q][x] && !S.voids[z][ctx.es[x]] && ctx.es[x] !== s) { W.hands[q][x]--; W.hands[z][x]++; cap[z]--; cap[q]++; pick = q; break; }
@@ -268,40 +282,74 @@ const AI = (() => {
     }
     return W;
   }
-  function rollout(W, rnd, noise) { while (W.phase === 'play') T.play(W, choose(W, W.turn, rnd, noise)); return W.result; }
-  /* result as seen by p, in points. Crossing the target or a level band matters more than raw points. */
-  function utility(W, p) {
-    const R = W.result, a = R.att, def = W.friend[p], lv = R.win === 'def' ? -R.up : R.up + 1, x = a * .55 + lv * 30 + (R.win === 'att' ? 60 : -60); return def ? -x : x;
+  /* a full deal that fits what p can see before the bidding ends */
+  function sampleDeal(S, p, rnd) {
+    const W = T.clone(S), left = new Uint8Array(54).fill(4), pool = [], need = Array(6).fill(35); need[p] = 35 - S.handN[p];
+    for (let t = 0; t < 54; t++) left[t] -= S.hands[p][t];
+    for (let q = 0; q < 6; q++) if (q !== p) { W.hands[q] = new Uint8Array(54); for (let t = 0; t < 54; t++) for (let i = 0; i < S.shown[q][t]; i++) { W.hands[q][t]++; left[t]--; need[q]--; } }
+    for (let t = 0; t < 54; t++) for (let i = 0; i < left[t]; i++) pool.push(t);
+    T.shuffle(pool, rnd); for (let q = 0; q < 6; q++) { for (let i = 0; i < need[q]; i++) W.hands[q][pool.pop()]++; W.handN[q] = 35; }
+    W.kitty = pool; W.phase = 'finalbid'; return W;
   }
+  /* passing, and the smallest bid in each suit */
+  function bidCands(S, p) {
+    const seen = new Set(), o = [{ bid: null, cards: [], v: 0 }]; for (const b of T.bidOptions(S, p)) { const k = b.trump < 0 ? 'nt' : b.t; if (!seen.has(k)) { seen.add(k); o.push({ bid: b, cards: Array(b.n).fill(b.t), v: 0 }); } } return o;
+  }
+  function finishBids(W, p) {
+    for (let ch = true; ch;) { ch = false; for (let i = 0; i < 6; i++) if (i !== p) { const b = chooseBid(W, i); if (b) { T.doBid(W, b); ch = true; } } }
+    T.closeBids(W); T.bury(W, buryOptions(W, W.declarer, 1)[0].cards); T.call(W, callOptions(W, 1)[0].calls);
+  }
+  function rollout(W, rnd, noise) { while (W.phase === 'play') T.play(W, choose(W, W.turn, rnd, noise)); return W.result; }
+  /* result as seen by p. Crossing the target or a level band matters more than raw points.
+     Zero is a round on the edge, so a win is worth the same to either side. That matters when a play decides which side you are on. */
+  function utility(W, p) {
+    const R = W.result, def = W.friend[p], lv = R.win === 'def' ? -R.up : R.up + 1, x = (R.att - W.rules.target) * .55 + lv * 30 + (R.win === 'att' ? 60 : -60); return def ? -x : x;
+  }
+  const levelsFor = (W, p) => ((W.result.win === 'def') === W.friend[p] ? 1 : -1) * W.result.up;
 
   /* Play each option out over many imagined deals. All options face the same deals. */
+  const newStats = cands => cands.map(() => ({ n: 0, u: 0, win: 0, att: 0, lv: 0, us: [], one: 0, all: 0, two: 0, out: false }));
+  /* paired difference between two options over the deals both have faced. parts: one block of statistics per worker */
+  function paired(parts, a, b) {
+    let n = 0, m = 0, q = 0; for (const st of parts) { const x = st[a].us, y = st[b].us, k = Math.min(x.length, y.length); for (let j = 0; j < k; j++) { const d = x[j] - y[j]; n++; const e = d - m; m += e / n; q += e * (d - m); } }
+    return { n, m, se: n > 1 ? Math.sqrt(q / (n - 1) / n) : 99 };
+  }
+  /* turn raw statistics into a ranked list */
+  function readStats(cands, parts) {
+    const sum = (i, k) => parts.reduce((a, st) => a + st[i][k], 0);
+    const r = cands.map((c, i) => { const n = Math.max(1, sum(i, 'n')); return { cards: c.cards, calls: c.calls, bid: c.bid, tag: c.tag, v: c.v, i, n, out: parts.every(st => st[i].out), u: sum(i, 'u') / n, win: sum(i, 'win') / n, att: sum(i, 'att') / n, lv: sum(i, 'lv') / n, one: sum(i, 'one') / n, found: sum(i, 'all') / n, two: sum(i, 'two') / n }; });
+    // blend in the rule of thumb while the sample is small
+    const s0 = x => x.u + (x.v - cands[0].v) * 12 / (x.n + 8), most = Math.max(...r.map(x => x.n)), b = r.filter(x => x.n > most * .7).reduce((a, x) => s0(x) > s0(a) ? x : a);
+    for (const x of r) { const d = x === b ? { m: 0, se: 0 } : paired(parts, b.i, x.i); x.loss = x === b ? 0 : Math.max(0, d.m + (b.v - x.v) * 12 / (x.n + 8)); x.se = d.se; x.s = s0(b) - x.loss; }
+    return r.sort((a, c) => a.loss - c.loss || (a === b ? -1 : c === b ? 1 : 0));
+  }
   function makeEval(S, p, cands, seed) {
-    const rnd = T.rng(seed || 1), st = cands.map(() => ({ n: 0, u: 0, win: 0, att: 0, us: [], one: 0, all: 0, two: 0 }));
+    const rnd = T.rng(seed || 1), st = newStats(cands); let steps = 0;
     const step = () => {
-      const base = sample(S, p, rnd), rs = rnd() * 1e9 | 0;
+      const bidding = S.phase === 'deal' || S.phase === 'finalbid', base = bidding ? sampleDeal(S, p, rnd) : sample(S, p, rnd), rs = rnd() * 1e9 | 0; steps++;
       cands.forEach((c, i) => {
+        if (st[i].out) return;
         const W = T.clone(base), r = T.rng(rs);
-        if (S.phase === 'bury') { T.bury(W, c.cards); T.call(W, callOptions(W, 1)[0].calls); }
+        if (bidding) { if (c.bid) T.doBid(W, c.bid); finishBids(W, p); }
+        else if (S.phase === 'bury') { T.bury(W, c.cards); T.call(W, callOptions(W, 1)[0].calls); }
         else if (S.phase === 'call') T.call(W, c.calls);
-        else { let cs = c.cards; if (!W.trick.plays.length && cs.length > 1) cs = T.resolveThrow(W, p, cs).cards; T.play(W, cs); }
-        rollout(W, r, 2.5); const u = utility(W, p), z = st[i]; z.n++; z.u += u; z.us.push(u); z.att += W.result.att; if ((W.result.win === 'def') === W.friend[p]) z.win++;
+        else if (!W.trick.plays.length && c.cards.length > 1) T.lead(W, c.cards); else T.play(W, c.cards);
+        rollout(W, r, 2.5); const u = utility(W, p), z = st[i]; z.n++; z.u += u; z.us.push(u); z.att += W.result.att; z.lv += levelsFor(W, p); if ((W.result.win === 'def') === W.friend[p]) z.win++;
         if (S.phase === 'call') { const at = W.calls.map(k => k.by < 0 ? W.trickNo : k.at + 1); z.one += Math.min(...at); z.all += Math.max(...at); if (W.friend.filter(x => x).length === 3) z.two++; }
       });
+      // stop spending time on options that are clearly worse
+      if (steps % 12 === 0 && steps >= 24) {
+        const live = st.map((x, i) => i).filter(i => !st[i].out), b = live.reduce((a, i) => st[i].u / st[i].n > st[a].u / st[a].n ? i : a);
+        for (const i of live) if (i !== b) { const d = paired([st], b, i); if (d.m - 2.5 * d.se > (steps < 60 ? 28 : 13)) st[i].out = true; }
+      }
     };
-    const read = () => {
-      const r = cands.map((c, i) => ({ cards: c.cards, calls: c.calls, tag: c.tag, v: c.v, n: st[i].n, u: st[i].u / st[i].n, win: st[i].win / st[i].n, att: st[i].att / st[i].n, one: st[i].one / st[i].n, found: st[i].all / st[i].n, two: st[i].two / st[i].n }));
-      // blend in the rule of thumb while the sample is small
-      r.forEach((x, i) => { x.s = x.u + (x.v - cands[0].v) * 12 / (x.n + 8); x.i = i; });
-      const b = r.reduce((a, x) => x.s > a.s ? x : a);
-      r.forEach((x, i) => { const d = st[b.i].us.map((y, j) => y - st[i].us[j]), m = d.reduce((a, y) => a + y, 0) / d.length, v = d.reduce((a, y) => a + (y - m) ** 2, 0) / Math.max(1, d.length - 1); x.loss = x === b ? 0 : b.s - x.s; x.se = Math.sqrt(v / d.length); });
-      return r.sort((a, c) => c.s - a.s);
-    };
-    return { step, read };
+    return { step, stats: () => st, read: () => readStats(cands, [st]), left: () => st.filter(x => !x.out).length };
   }
-  function think(S, p, worlds, seed, maxc = 4) { // used by the strongest computer players
-    const l = options(S, p); if (l.length === 1 || l[0].v - l[1].v > 25) return l[0].cards;
-    const e = makeEval(S, p, l.slice(0, maxc), seed); for (let i = 0; i < worlds; i++) e.step(); return e.read()[0].cards;
+  /* used by the strongest computer players. They stop early when one play stands clear, or when time runs out */
+  function think(S, p, worlds, seed, maxc = 6, ms = 1e9) {
+    const l = wide(S, p, maxc); if (l.length === 1 || l[0].v - l[1].v > 25) return l[0].cards;
+    const e = makeEval(S, p, l, seed), t0 = Date.now(); for (let i = 0; i < worlds && Date.now() - t0 < ms && e.left() > 1; i++) e.step(); return e.read()[0].cards;
   }
-  return { unseen, beliefs, prep, options, wide, choose, think, chooseBid, bidRead, buryOptions, callOptions, callList, callTop: (S, s) => S.ctx.by[s][S.ctx.by[s].length - 1], sample, rollout, utility, makeEval, canBeat, threat, keepSum };
+  return { unseen, beliefs, prep, options, wide, choose, think, chooseBid, bidRead, buryOptions, callOptions, callList, callTop: (S, s) => S.ctx.by[s][S.ctx.by[s].length - 1], sample, sampleDeal, bidCands, rollout, utility, makeEval, readStats, canBeat, threat, keepSum };
 })();
 if (typeof module !== 'undefined') module.exports = AI;

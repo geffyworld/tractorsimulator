@@ -16,7 +16,8 @@ const T = (() => {
   function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
 
   /* ctx: how cards rank this round */
-  function makeCtx(level, trump) {
+  /* sub: a long tractor must be answered with a shorter one if that is the best you have */
+  function makeCtx(level, trump, sub = true) {
     const es = new Int8Array(54), ord = new Int8Array(54), nt = trump < 0;
     for (let t = 0; t < 52; t++) {
       const r = rankOf(t), s = suitOf(t);
@@ -29,7 +30,7 @@ const T = (() => {
     by.forEach(l => l.sort((a, b) => ord[a] - ord[b] || a - b));
     // slots[suit][order] = types at that order
     const slots = by.map(l => { const m = []; for (let i = 0; i < 16; i++) m.push([]); l.forEach(t => m[ord[t]].push(t)); return m; });
-    return { level, trump, es, ord, by, slots };
+    return { level, trump, sub, es, ord, by, slots };
   }
   const suitCount = (ctx, h, s) => { let n = 0; for (const t of ctx.by[s]) n += h[t]; return n; };
   const toCounts = cs => { const c = new Uint8Array(54); for (const t of cs) c[t]++; return c; };
@@ -77,6 +78,17 @@ const T = (() => {
   }
   const uniform = (ctx, cs) => { const s = ctx.es[cs[0]]; for (const t of cs) if (ctx.es[t] !== s) return -1; return s; };
 
+  /* Every way to pick a shape, including which of several equal level cards to use. Only throws need this. */
+  function allShapes(ctx, h, s, k, len) {
+    if (len === 1) return shapes(ctx, h, s, k, 1);
+    const out = [], sl = ctx.slots[s];
+    for (let hi = len - 1; hi < 16; hi++) {
+      let ways = [[]];
+      for (let o = hi - len + 1; o <= hi && ways.length; o++) ways = ways.flatMap(w => sl[o].filter(t => h[t] >= k).map(t => [...w, ...rep(t, k)]));
+      for (const cards of ways) out.push({ k, len, top: hi, cards });
+    }
+    return out;
+  }
   /* Highest top the main shape can take when cs covers all comps exactly; -1 if it can't */
   function matchTop(ctx, cs, comps) {
     const n = cs.length;
@@ -85,7 +97,7 @@ const T = (() => {
     if (comps.length === 1) { const l = shapes(ctx, h, s, comps[0].k, comps[0].len); return l.length ? l[l.length - 1].top : -1; }
     const rec = i => {
       if (i === comps.length || comps[i].k === 1) return true;
-      const l = shapes(ctx, h, s, comps[i].k, comps[i].len);
+      const l = allShapes(ctx, h, s, comps[i].k, comps[i].len);
       for (let j = l.length - 1; j >= 0; j--) {
         for (const t of l[j].cards) h[t]--; const ok = rec(i + 1); for (const t of l[j].cards) h[t]++;
         if (ok) return i === 0 ? l[j].top + 1 : true;
@@ -106,14 +118,19 @@ const T = (() => {
     };
     for (const q of comps) {
       if (q.k === 1) continue;
+      let got = 0; // groups already matched as part of a tractor
       if (q.len > 1) {
         const l = shapes(ctx, c, s, q.k, q.len);
-        if (l.length) { for (const t of l[l.length - 1].cards) c[t]--; v.push(1); for (let j = q.k; j > 1; j--) v.push(9); continue; }
+        if (l.length) { for (const t of l[l.length - 1].cards) c[t]--; v.push(1); for (let j = q.k + (ctx.sub ? q.len - 2 : 0); j > 1; j--) v.push(9); continue; }
         v.push(0);
+        if (ctx.sub) for (let len = q.len - 1; len > 1; len--) {
+          let m = 0; while (q.len - got >= len) { const x = shapes(ctx, c, s, q.k, len); if (!x.length) break; for (const t of x[x.length - 1].cards) c[t]--; got += len; m++; }
+          v.push(m);
+        }
       }
-      if (q.k === 2) v.push(take(2, q.len));
-      else if (q.k === 3) { const a = take(3, q.len); v.push(a, take(2, q.len - a)); }
-      else { const a = take(4, q.len), b = take(3, q.len - a); v.push(a, b, take(2, 2 * (q.len - a - b))); }
+      if (q.k === 2) v.push(got + take(2, q.len - got));
+      else if (q.k === 3) { const a = got + take(3, q.len - got); v.push(a, take(2, q.len - a)); }
+      else { const a = got + take(4, q.len - got), b = take(3, q.len - a); v.push(a, b, take(2, 2 * (q.len - a - b))); }
     }
     return v;
   }
@@ -130,16 +147,26 @@ const T = (() => {
     const a = matchVec(ctx, hand, s, lead.comps), b = matchVec(ctx, c, s, lead.comps);
     if (vecCmp(b, a) >= 0) return { ok: true };
     const q = lead.comps[0]; let need = 'the closest match you have';
+    const subs = q.len > 1 && ctx.sub ? q.len - 2 : 0, sub = a.slice(1, 1 + subs).findIndex((x, i) => x > b[1 + i]);
     if (q.len > 1 && a[0] === 1) need = `your ${shapeName(q)}`;
-    else { const o = q.len > 1 ? 1 : 0; if (q.k === 4 && a[o]) need = 'your four of a kind'; else if (q.k >= 3 && a[o + q.k - 3]) need = 'your triple'; else { const p = a[o + q.k - 2]; if (p) need = p > 1 ? `${p} pairs` : 'your pair'; } }
-    return { ok: false, why: `The lead was ${shapeName(q, true)}. You must match it as closely as you can, so include ${need} in ${sn}.` };
+    else if (q.len > 1 && sub >= 0) need = `your shorter tractor (${shapeName({ k: q.k, len: q.len - 1 - sub })})`;
+    else { const o = q.len > 1 ? 1 + subs : 0; if (q.k === 4 && a[o]) need = 'your four of a kind'; else if (q.k >= 3 && a[o + q.k - 3]) need = 'your triple'; else { const p = a[o + q.k - 2]; if (p) need = p > 1 ? `${p} pairs` : 'your pair'; } }
+    return { ok: false, why: `The lead was ${leadName(lead.comps)}. You must match it as closely as you can, so include ${need} in ${sn}.` };
   }
   function shapeName(q, art) {
     const base = q.len > 1 ? `${q.len}-${['', '', 'pair', 'triple', 'quad'][q.k]} tractor` : ['', 'single', 'pair', 'triple', 'four of a kind'][q.k];
     return art ? (q.k === 4 && q.len === 1 ? base : 'a ' + base) : base;
   }
 
-  const RULES = { target: 160, band: 80, kittyMult: 'percard', nextDealer: 'rotate' };
+  /* "a pair", or for a throw "a throw of a pair and two singles" */
+  function leadName(comps) {
+    if (comps.length === 1) return shapeName(comps[0], true);
+    const n = new Map(); for (const q of comps) { const k = shapeName(q); n.set(k, (n.get(k) || 0) + 1); }
+    const l = [...n].map(([k, c]) => c === 1 ? (/^four/.test(k) ? k : 'a ' + k) : `${['', '', 'two', 'three', 'four', 'five', 'six'][c] || c} ${/^four/.test(k) ? 'fours of a kind' : k + 's'}`);
+    return 'a throw of ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]);
+  }
+
+  const RULES = { target: 160, band: 80, kittyMult: 'percard', nextDealer: 'rotate', shorter: 'yes', throwPen: 'none' };
 
   function newRound({ seed, levels, declarer = -1, rules }) {
     const rnd = rng(seed), deck = [];
@@ -151,7 +178,7 @@ const T = (() => {
       hands: Array.from({ length: 6 }, () => new Uint8Array(54)), handN: Array(6).fill(0), kitty: [], kittyN: KITTY,
       declarer, calls: [], friend: Array(6).fill(false), played: new Uint8Array(54), shown: Array.from({ length: 6 }, () => new Uint8Array(54)),
       voids: Array.from({ length: 6 }, () => [0, 0, 0, 0, 0]), maxT: Array.from({ length: 6 }, () => [4, 4, 4, 4, 4]),
-      signal: Array(6).fill(0), pts: Array(6).fill(0), trick: null, turn: -1, trickNo: 0, history: [], result: null
+      signal: Array(6).fill(0), pts: Array(6).fill(0), pen: Array(6).fill(0), trick: null, turn: -1, trickNo: 0, history: [], result: null
     };
   }
   const bidLevel = S => S.levels[S.fixedDeclarer >= 0 ? S.fixedDeclarer : 0];
@@ -181,7 +208,7 @@ const T = (() => {
       trump = lv !== undefined ? suitOf(lv) : pool.length ? suitOf(pool.reduce((a, b) => rankOf(b) > rankOf(a) ? b : a)) : -1; S.flipped = true;
     }
     S.declarer = S.fixedDeclarer >= 0 ? S.fixedDeclarer : S.bid ? S.bid.p : 0;
-    S.ctx = makeCtx(S.levels[S.declarer], trump);
+    S.ctx = makeCtx(S.levels[S.declarer], trump, S.rules.shorter !== 'no');
     for (const t of S.kitty) { S.hands[S.declarer][t]++; S.handN[S.declarer]++; }
     S.pickup = S.kitty.slice(); S.fromKitty = toCounts(S.pickup); S.kitty = []; S.friend[S.declarer] = true; S.phase = 'bury'; S.turn = S.declarer;
   }
@@ -204,8 +231,25 @@ const T = (() => {
     return bad ? { cards: bad.q.cards, failed: true, by: bad.o } : { cards: cs, failed: false };
   }
 
+  /* Lead cards that may be a throw. If it fails, only the weak part is led and the house penalty is charged. */
+  function lead(S, cs) {
+    const p = S.turn, r = resolveThrow(S, p, cs), k = S.rules.throwPen;
+    r.pen = !r.failed ? 0 : k === 'card' ? 10 * (cs.length - r.cards.length) : k === 'flat' ? 10 : 0;
+    if (r.pen) S.pen[p] += r.pen;
+    r.ev = play(S, r.cards); return r;
+  }
+  /* Points for each side. A player's points stay theirs until they join a side, and then all of them count for it.
+     Penalties move points from one side to the other. */
+  function totals(S) {
+    let att = 0, all = 0; for (let i = 0; i < 6; i++) { all += S.pts[i]; att += S.friend[i] ? S.pen[i] : S.pts[i] - S.pen[i]; }
+    att = Math.max(0, att); return { att, def: Math.max(0, all - att) };
+  }
+
   function play(S, cs) {
     const p = S.turn, ctx = S.ctx, tr = S.trick, h = S.hands[p], ev = { p, cards: cs, notes: [] };
+    // never let a card be played that the player doesn't hold
+    let held = true; for (const t of cs) if (!h[t]--) held = false; for (const t of cs) h[t]++;
+    if (!held || !cs.length) throw new Error(`Player ${p} does not hold ${cs.map(name).join(' ')}`);
     if (!tr.plays.length) {
       tr.comps = decomp(ctx, cs); tr.suit = ctx.es[cs[0]]; tr.n = cs.length; tr.best = 0; tr.bestTop = matchTop(ctx, cs, tr.comps); 
     } else {
@@ -235,8 +279,7 @@ const T = (() => {
     return ev;
   }
   function finish(S, w, tr) {
-    let att = 0; for (let i = 0; i < 6; i++) if (!S.friend[i]) att += S.pts[i];
-    const kp = points(S.kitty), size = tr.comps[0].cards.length, mult = S.rules.kittyMult === 'flat' ? 2 : 2 * size;
+    const att = totals(S).att, kp = points(S.kitty), size = tr.comps[0].cards.length, mult = S.rules.kittyMult === 'flat' ? 2 : 2 * size;
     const kb = S.friend[w] ? 0 : kp * mult; S.result = Object.assign(score(att + kb, S.rules), { trickPts: att, att: att + kb, kittyPts: kp, mult, kittyBonus: kb, lastWinner: w });
     S.phase = 'done'; S.turn = -1;
   }
@@ -256,9 +299,9 @@ const T = (() => {
     const u = a => a.map(x => x.slice()), tr = S.trick;
     return Object.assign({}, S, {
       hands: u(S.hands), handN: S.handN.slice(), played: S.played.slice(), shown: u(S.shown), voids: u(S.voids), maxT: u(S.maxT), signal: S.signal.slice(),
-      pts: S.pts.slice(), friend: S.friend.slice(), calls: S.calls.map(c => ({ ...c })), kitty: S.kitty.slice(), fromKitty: S.fromKitty && S.fromKitty.slice(), trick: tr && Object.assign({}, tr, { plays: tr.plays.slice() }), history: S.history.slice(), bids: S.bids.slice()
+      pts: S.pts.slice(), pen: S.pen.slice(), friend: S.friend.slice(), calls: S.calls.map(c => ({ ...c })), kitty: S.kitty.slice(), fromKitty: S.fromKitty && S.fromKitty.slice(), trick: tr && Object.assign({}, tr, { plays: tr.plays.slice() }), history: S.history.slice(), bids: S.bids.slice()
     });
   }
-  return { NP, HAND, KITTY, SJ, BJ, TRUMP, SYM, SUITS, RN, PT, RULES, rankOf, suitOf, type, name, points, rng, shuffle, makeCtx, suitCount, toCounts, toList, shapes, decomp, uniform, matchTop, matchVec, vecCmp, checkFollow, shapeName, newRound, bidLevel, dealOne, bidOptions, bidScore, doBid, closeBids, bury, call, newTrick, beats, resolveThrow, play, score, nextRound, clone };
+  return { NP, HAND, KITTY, SJ, BJ, TRUMP, SYM, SUITS, RN, PT, RULES, rankOf, suitOf, type, name, points, rng, shuffle, makeCtx, suitCount, toCounts, toList, shapes, decomp, uniform, matchTop, matchVec, vecCmp, checkFollow, shapeName, leadName, newRound, bidLevel, dealOne, bidOptions, bidScore, doBid, closeBids, bury, call, newTrick, beats, resolveThrow, lead, totals, play, score, nextRound, clone };
 })();
 if (typeof module !== 'undefined') module.exports = T;

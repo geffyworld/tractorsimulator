@@ -1,11 +1,57 @@
-// suit badges, marking and memory checks. usage: track.js <w> <h>
-const {chromium,url}=require('./browser.js');const [w,h]=process.argv.slice(2).map(Number),ph=w<700;
-(async()=>{const b=await chromium.launch({args:['--no-sandbox']});const cx=await b.newContext({viewport:{width:w,height:h},hasTouch:ph,isMobile:ph,deviceScaleFactor:ph?2:1});const p=await cx.newPage();p.setDefaultTimeout(9000);const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,400)));
-await p.addInitScript(()=>{localStorage['tc.settings']=localStorage['tc.settings']||JSON.stringify({speed:'fast',bg:'green',quiz:'yes'});setInterval(()=>{const b=document.querySelector('[data-act=skipdeal],.btn[data-act=stage]');b&&b.click()},90)});await p.goto(url);await p.click('[data-r=attacker]');await p.click('[data-act=start]');
-let asked=0,bad=0,badge=0;const t0=Date.now(),S=n=>p.screenshot({path:`/tmp/k${w}_${n}.png`});let marked=false;
-while(Date.now()-t0<85000){const s=await p.evaluate(()=>{const G=__tc.G,S=G.S;return{d:S.phase==='done'&&!G.show,show:!!G.show,no:S.trickNo,mem:G.mem?{a:G.mem.a,p:G.mem.pick,n:G.mem.o.length}:null,ok:S.turn===0&&!G.show&&!G.stage&&!!(G.adv&&G.adv.res),v:S.voids.reduce((a,v)=>a+v.reduce((x,y)=>x+y,0),0),b:document.querySelectorAll('.outs .ob').length,mode:JSON.parse(localStorage['tc.settings']).outs}});if(s.d)break;
- if(s.mem){asked++;await p.waitForTimeout(150);if(s.mem.a<0||s.mem.a>=s.mem.n)bad++;await p.click(`.mem [data-k="${asked%2?s.mem.a:(s.mem.a+1)%s.mem.n}"]`);await p.waitForTimeout(250);await S('mem'+asked);await p.click('.m-mem [data-act=close]');continue}
- if(s.ok&&s.b!==s.v&&s.mode!=='mark')badge++;
- if(s.no>=9&&s.ok&&!marked){marked=true;await S('shown');if(ph)await p.click('.cbar');await p.click('.ptabs [data-k=track]');await p.waitForTimeout(350);await S('tracker');if(ph)await p.click('.ptabs .x');await p.waitForTimeout(350);await p.click('[data-act=menu]');await p.waitForTimeout(200);await S('menu');await p.click('[data-act=outs]');await p.click('.m-menu [data-act=close]');await p.click('.seat[data-key=seat2]');await p.waitForTimeout(200);await S('marker');await p.click('.mks .btn:nth-child(1)');await p.click('.mks .btn:nth-child(4)');await p.click('.m-mark .btn.go');await p.waitForTimeout(200);await S('marked');if(ph)await p.click('.cbar');await p.click('.ptabs [data-k=track]');await p.click('[data-act=markcheck]');await p.waitForTimeout(350);await S('checked');await p.click('.ptabs [data-k=coach]');if(ph)await p.click('.ptabs .x');await p.waitForTimeout(350)}
- if(s.show){await p.keyboard.press(' ');await p.waitForTimeout(50);continue}if(!s.ok){await p.waitForTimeout(50);continue}await p.keyboard.press('h');await p.keyboard.press('Enter');await p.waitForTimeout(40)}
-console.log(w,h,'questions',asked,'bad',bad,'badge mismatches',badge,'done',await p.evaluate(()=>__tc.G.S.phase),errs[0]||'no errors');await b.close()})().catch(e=>{console.log('FAIL',w,e.message.slice(0,400));process.exit(1)});
+// Tracking: memory questions have one right answer, points add up, and a round is only called settled when it is.
+const T = (globalThis.T = require('../src/engine.js')),
+  AI = (globalThis.AI = require('../src/ai.js')),
+  C = require('../src/coach.js');
+globalThis.Coach = C.Coach;
+globalThis.NAMES = C.NAMES;
+const Track = require('../src/track.js');
+const N = +process.argv[2] || 60;
+let bad = 0,
+  asked = 0,
+  settled = 0;
+const fail = x => {
+  if (bad++ < 5) console.log('FAIL', x);
+};
+for (let g = 0; g < N; g++) {
+  const S = T.newRound({ seed: g + 900, declarer: g % 6 }),
+    r = T.rng(g);
+  while (S.phase === 'deal') {
+    const e = T.dealOne(S),
+      b = AI.chooseBid(S, e.p);
+    if (b) T.doBid(S, b);
+  }
+  T.closeBids(S);
+  T.bury(S, AI.buryOptions(S, S.declarer, 1)[0].cards);
+  T.call(S, AI.callOptions(S, 1)[0].calls);
+  let said = null;
+  while (S.phase === 'play') {
+    if (!S.trick.plays.length && S.trickNo) {
+      const p = Track.points(S),
+        hands = S.hands.slice(1).reduce((a, h) => a + T.points(T.toList(h)), 0) + (S.declarer ? T.points(S.kitty) : 0);
+      if (p.out !== hands) fail(`points out ${p.out}, really ${hands}`);
+      if (p.att + p.def + p.left !== 400) fail('points do not add up');
+      said = said || Track.settled(S);
+      for (let k = 0; k < 3; k++) {
+        const q = Track.question(S, Object.keys(Track.KINDS));
+        if (!q) continue;
+        asked++;
+        if (q.a < 0 || q.a >= q.o.length || /undefined|NaN/.test(q.q + q.w + q.o)) fail(q.q);
+        if (q.kind === 'out' && q.o[q.a] !== 'None of them') {
+          const i = C.NAMES.indexOf(q.o[q.a]),
+            s = +q.id.slice(3);
+          if (!S.voids[i][s]) fail('wrong answer about ' + q.o[q.a]);
+          q.o.slice(0, -1).forEach((n, j) => {
+            if (j !== q.a && S.voids[C.NAMES.indexOf(n)][s]) fail('two right answers');
+          });
+        }
+      }
+    }
+    T.play(S, AI.choose(S, S.turn, r, 2));
+  }
+  if (said) {
+    settled++;
+    if (said !== S.result.win) fail(`called for ${said}, won by ${S.result.win}`);
+  }
+}
+console.log(`${asked} questions, ${settled} of ${N} rounds settled early, ${bad} wrong`);
+process.exit(bad ? 1 : 0);

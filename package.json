@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.js",
     "start": "node build.js && node serve.js",
-    "test": "node test/brute.js && node test/sim.js 200"
+    "test": "node test/store.js && node test/track.js && node test/brute.js && node test/sim.js 200 && node test/coach.js 12",
+    "test:site": "node build.js && node test/site.js"
   },
   "dependencies": {
     "@fontsource/jersey-10": "^5.3.1",

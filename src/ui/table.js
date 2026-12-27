@@ -64,9 +64,9 @@ function hud(S) {
     inPlay = S.phase === 'play' || S.phase === 'done',
     ph = phone(),
     trick = Math.max(1, S.trickNo + (G.show || S.phase === 'done' ? 0 : 1));
-  const name = tr >= 0 ? Cap(SUITS[tr]) : tr === -1 ? 'No trump suit' : 'No bid',
-    under = tr === -1 ? `Only ${lvl(L)}s and jokers` : `${c ? 'Trump, level' : tr > -2 ? 'Bid, level' : 'Level'} ${lvl(L)}`;
-  const blind = `<div class="blind ${tr === -1 ? 'nt' : ''}"><div class="disc ${tr >= 0 ? 'k' + tr : 'kj'}">${tr >= 0 ? Coach.suit(tr) : tr === -1 ? ico('aX') : '<span class="big" style="text-shadow:none">?</span>'}</div><div><div class="big">${name}</div>${under}</div></div>`;
+  const name = tr >= 0 ? Cap(SUITS[tr]) : tr === -1 ? (ph ? 'No trump' : 'No trump suit') : 'No bid',
+    under = tr === -1 ? `${ph ? '' : 'Only '}${lvl(L)}s and jokers` : `${c ? 'Trump, level' : tr > -2 ? 'Bid, level' : 'Level'} ${lvl(L)}`;
+  const blind = `<div class="blind"><div class="disc ${tr >= 0 ? 'k' + tr : 'kj'}">${tr >= 0 ? Coach.suit(tr) : tr === -1 ? ico('aX') : '<span class="big" style="text-shadow:none">?</span>'}</div><div><div class="big">${name}</div>${under}</div></div>`;
   let race = '';
   if (inPlay) {
     const p = scoreNow(S),

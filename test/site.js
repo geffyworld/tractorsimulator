@@ -354,6 +354,35 @@ const TESTS = {
     await p.waitForSelector('.home [data-act=resume]');
     return p;
   },
+  async 'Quit game deletes only what it says'() {
+    const p = await open(PHONE),
+      kept = () => p.evaluate(() => ['game', 'match'].filter(k => localStorage['tc.' + k]).join()),
+      quit = async () => {
+        await act(p, 'menu');
+        await p.click('[data-act=askdrop]');
+        await p.click('.m-drop [data-act=close]');
+        must(await p.evaluate(() => !!__tc.G), 'Keep playing left the game');
+        await act(p, 'menu');
+        await p.click('[data-act=askdrop]');
+        await p.click('[data-act=dropgame]');
+        await p.waitForSelector('.home');
+      };
+    await start(p, 'full');
+    await p.waitForTimeout(300);
+    must((await kept()).includes('match'), 'the match was not saved');
+    await act(p, 'quit');
+    await start(p, 'friend');
+    await quit();
+    must((await kept()) === 'match', `after quitting a single game: ${await kept()}`);
+    await p.click('[data-act=resume]');
+    await p.waitForFunction(() => __tc.G && __tc.G.role === 'full');
+    await quit();
+    await p.reload();
+    await p.waitForSelector('.home');
+    must((await kept()) === '' && !(await p.$('[data-act=resume]')), 'Continue came back');
+    must(!(await p.evaluate(() => __tc.prog.rounds.length)), 'a quit round was counted');
+    return p;
+  },
   async 'lessons need the right answer at the first try'() {
     const p = await open(PC),
       n = await p.evaluate(() => LESSONS.length);
@@ -527,8 +556,16 @@ const TESTS = {
     await p.keyboard.press('ArrowRight');
     const b = await f();
     must(a !== b, 'Right did not move');
-    await p.keyboard.press('ArrowDown');
-    must((await f()) !== b, 'Down did not move');
+    // with a single trump, Right has already reached the bottom row, so go up from there
+    const last = await p.evaluate(() =>
+        [...document.querySelectorAll('.handbox .hcards')]
+          .filter(r => r.querySelector('button.card'))
+          .pop()
+          .contains(document.activeElement)
+      ),
+      way = last ? 'Up' : 'Down';
+    await p.keyboard.press('Arrow' + way);
+    must((await f()) !== b, `${way} did not move`);
     await p.keyboard.press(' ');
     must((await p.evaluate(() => __tc.G.sel.size)) === 1, 'Space did not lift the card');
     await p.keyboard.press(' ');

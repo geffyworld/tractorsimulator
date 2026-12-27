@@ -175,7 +175,7 @@ function modal(html, kind) {
   mkind = kind;
   patch(
     e,
-    `<div class="panel m-${kind}" data-key="${kind}" role="dialog" aria-modal="true" aria-label="${{ menu: 'Options', mem: 'Memory check', mark: 'Mark a suit', call: 'Call a card', look: 'Look', audio: 'Sound and music', back: 'Restore' }[kind] || ''}">${html}</div>`
+    `<div class="panel m-${kind}" data-key="${kind}" role="dialog" aria-modal="true" aria-label="${{ menu: 'Options', mem: 'Memory check', mark: 'Mark a suit', call: 'Call a card', look: 'Look', audio: 'Sound and music', back: 'Restore', drop: 'Quit game' }[kind] || ''}">${html}</div>`
   );
   if (nw) {
     const b = e.querySelector('.on,.btn');
@@ -188,8 +188,16 @@ const audioBox = () => modal(`<h2>Sound and music</h2>${lines('audio')}<button c
 const menu = () => {
   if (G.S.phase === 'deal') G.paused = true;
   modal(
-    `<button class="btn go" data-act="close">Resume</button><div class="mh"><b>Table help</b>${helpStep()}<small>${helpText()}</small></div>${G.settled && G.S.phase === 'play' ? '<button class="btn" data-act="fast">Finish quickly</button>' : ''}<button class="btn" data-act="look">Look</button><button class="btn" data-act="audio">Sound</button><button class="btn" data-act="tab" data-k="guide">Guide</button><button class="btn" data-act="tab" data-k="settings">Settings</button><button class="btn undo" data-act="quit">Save and leave</button>`,
+    `<button class="btn go" data-act="close">Resume</button><div class="mh"><b>Table help</b>${helpStep()}<small>${helpText()}</small></div>${G.settled && G.S.phase === 'play' ? '<button class="btn" data-act="fast">Finish quickly</button>' : ''}<button class="btn" data-act="look">Look</button><button class="btn" data-act="audio">Sound</button><button class="btn" data-act="tab" data-k="guide">Guide</button><button class="btn" data-act="tab" data-k="settings">Settings</button><button class="btn undo" data-act="quit">Save and leave</button><button class="btn undo" data-act="askdrop">Quit game</button>`,
     'menu'
+  );
+};
+/* leaving for good is asked about first */
+const dropBox = () => {
+  const full = G.role === 'full';
+  modal(
+    `<h2>${full ? 'Quit this match?' : 'Quit this game?'}</h2><p>${full ? "The whole match will be deleted, and this round won't count in Progress." : `It will be deleted and won't count in Progress.${Store.match() ? ' Your saved full match stays.' : ''}`}</p><button class="btn go" data-act="close">Keep playing</button><button class="btn dang" data-act="dropgame">Quit</button>`,
+    'drop'
   );
 };
 
@@ -487,6 +495,14 @@ const act = {
     sheet = false;
     render();
   },
+  askdrop: dropBox,
+  dropgame: () => {
+    if (!G) return modal();
+    Store.drop('game');
+    if (G.role === 'full') Store.drop('match');
+    G.over = true;
+    act.quit();
+  },
   resume,
   /* a round */
   start: d => {
@@ -766,6 +782,7 @@ const CLICK = {
   mark: 'tick',
   back: 'back',
   quit: 'back',
+  dropgame: 'back',
   menu: 'open',
   marker: 'open',
   pickcall: 'open',

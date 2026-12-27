@@ -9,8 +9,7 @@ function card(t, o = {}) {
     su = T.suitOf(t),
     tag = o.btn ? 'button' : 'div',
     art = j ? 'aX' : rk > 10 && rk < 14 ? 'a' + T.RN(rk) : 'su' + su;
-  const label =
-    spoken(t) + (o.trump ? ', trump' : '') + (o.isNew ? ', from the kitty' : '') + (o.rec ? ", coach's pick" : o.eq ? ', just as good' : '');
+  const label = spoken(t) + (o.trump ? ', trump' : '') + (o.isNew ? ', from the kitty' : '') + (o.rec ? ", coach's pick" : '');
   const cls = [
     'card',
     Coach.kls(t),
@@ -19,7 +18,6 @@ function card(t, o = {}) {
     o.sel && 'sel',
     o.isNew && 'new',
     o.rec && 'rec',
-    o.eq && !o.rec && 'eq',
     o.sd !== undefined && 'sc',
     o.dim && 'dim',
     o.under && 'under',
@@ -27,7 +25,7 @@ function card(t, o = {}) {
   ]
     .filter(Boolean)
     .join(' ');
-  return `<${tag} class="${cls}" ${o.key ? `data-key="${o.key}"` : ''} ${o.btn ? `data-act="${o.act || 'card'}" data-t="${t}" data-i="${o.i}" ${o.act ? `data-q="${o.q}"` : 'tabindex="-1"'} aria-pressed="${!!o.sel}"` : `role="img" data-c="${t}"`} aria-label="${label}" style="${o.ml !== undefined ? `margin-left:${o.ml}px;` : ''}${o.sd !== undefined ? `--sd:${o.sd}ms;` : ''}--n:${o.n || 0};--tilt:${o.tilt || 0}deg;${DLY(t, o.i || o.n || 0)}"><span class="in"><span class="r">${r}</span>${j ? '' : `<i class="ic su${su}"></i>`}<i class="ic art ${art}"></i>${PT[t] && set.marks === 'yes' ? `<span class="pv">${PT[t]}</span>` : ''}${o.rec ? '<i class="ic bulb tagb"></i>' : ''}</span>${o.sd !== undefined ? `<span class="plus">+${PT[t]}</span>` : ''}</${tag}>`;
+  return `<${tag} class="${cls}" ${o.key ? `data-key="${o.key}"` : ''} ${o.btn ? `data-act="${o.act || 'card'}" data-t="${t}" data-i="${o.i}" ${o.act ? `data-q="${o.q}"` : 'tabindex="-1"'} aria-pressed="${!!o.sel}"` : `role="img" data-c="${t}"`} aria-label="${label}" style="${o.ml !== undefined ? `margin-left:${o.ml}px;` : ''}${o.sd !== undefined ? `--sd:${o.sd}ms;` : ''}--n:${o.n || 0};--tilt:${o.tilt || 0}deg;${DLY(t, o.i || o.n || 0)}"><span class="in"><span class="r">${r}</span>${j ? '' : `<i class="ic su${su}"></i>`}<i class="ic art ${art}"></i>${PT[t] && set.marks === 'yes' ? `<span class="pv">${PT[t]}</span>` : ''}</span>${o.sd !== undefined ? `<span class="plus">+${PT[t]}</span>` : ''}</${tag}>`;
 }
 const row = cs => `<div class="crow">${cs.map(t => card(t, { small: true })).join('')}</div>`;
 const parseC = x =>
@@ -50,7 +48,6 @@ const hcard = (ctx, t, i, ml, sel, o) =>
     dim: o.dim && o.dim(t),
     sel: sel.has(t + ':' + i),
     rec: o.rec && i < o.rec[t],
-    eq: o.eq && o.eq.has(t),
     isNew: o.fresh && i < o.fresh[t],
     ml
   });

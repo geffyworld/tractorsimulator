@@ -439,14 +439,6 @@ function handArea() {
     active = mine && (S.phase === 'play' || S.phase === 'bury'),
     known = active && canShow() && G.adv.res;
   const rec = known ? T.toCounts(G.adv.res[0].cards) : null,
-    eq =
-      known && S.phase === 'play'
-        ? new Set(
-            Coach.ties(G.adv.res)
-              .slice(1)
-              .flatMap(r => r.cards)
-          )
-        : null,
     a = actions(S, mine, active);
   let mh = S.hands[0];
   if (G.stage === 'kitty' && S.declarer === ME) {
@@ -458,6 +450,6 @@ function handArea() {
     fr = S.phase === 'bury' && mine ? T.toCounts(S.pickup) : null;
   return (
     (phone() ? coachBar() : '') +
-    `<div class="hand" role="group" aria-label="Your hand">${G.stage === 'final' ? '' : handHTML(ctx, mh, G.sel, { width: boxW, rec, eq, fresh: fr, dim })}</div><div class="act">${a}</div>`
+    `<div class="hand" role="group" aria-label="Your hand">${G.stage === 'final' ? '' : handHTML(ctx, mh, G.sel, { width: boxW, rec, fresh: fr, dim })}</div><div class="act">${a}</div>`
   );
 }

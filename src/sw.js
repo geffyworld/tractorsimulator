@@ -1,5 +1,5 @@
 /* Offline support. The newest page is used when there is a connection, and the saved copy when there isn't. */
-const CACHE = 'tractor-coach-__VERSION__', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'tractor-coach-__VERSION__', FILES = ['./', 'manifest.webmanifest', 'tractor-180.png', 'tractor-192.png', 'tractor-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('tractor-coach-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

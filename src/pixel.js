@@ -5,72 +5,563 @@ const Pixel = (() => {
     su1: ['.##...##.', '####.####', '#########', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
     su2: ['....#....', '...###...', '..#####..', '.#######.', '#########', '.#######.', '..#####..', '...###...', '....#....'],
     su3: ['...###...', '..#####..', '..#####..', '.##.#.##.', '#########', '#########', '.##.#.##.', '....#....', '...###...'],
-    aJ: ['.........##..', '........###..', '..########...', '.#########...', '.##########..', '...#######...', '...#.###.#...', '...#######...', '...###.###...', '....#####....', '..#########..', '.####.#.####.', '.####.#.####.'],
-    aQ: ['......#......', '..#..###..#..', '..##.###.##..', '..#########..', '..#########..', '.##.#####.##.', '.##.#.#.#.##.', '.##.#####.##.', '.##.##.##.##.', '.###.###.###.', '..#########..', '.###.###.###.', '.####.#.####.'],
-    aK: ['#....###....#', '##..#####..##', '#############', '#############', '.###########.', '.............', '..#########..', '..##.###.##..', '..#########..', '..#.......#..', '..#########..', '...#######...', '....#####....'],
-    aX: ['.##.......##.', '####..#..####', '##.##.#.##.##', '....#####....', '..#########..', '.###########.', '.............', '..#########..', '..##.###.##..', '..#########..', '..##.....##..', '...#######...', '....#####....']
+    aJ: [
+      '.........##..',
+      '........###..',
+      '..########...',
+      '.#########...',
+      '.##########..',
+      '...#######...',
+      '...#.###.#...',
+      '...#######...',
+      '...###.###...',
+      '....#####....',
+      '..#########..',
+      '.####.#.####.',
+      '.####.#.####.'
+    ],
+    aQ: [
+      '......#......',
+      '..#..###..#..',
+      '..##.###.##..',
+      '..#########..',
+      '..#########..',
+      '.##.#####.##.',
+      '.##.#.#.#.##.',
+      '.##.#####.##.',
+      '.##.##.##.##.',
+      '.###.###.###.',
+      '..#########..',
+      '.###.###.###.',
+      '.####.#.####.'
+    ],
+    aK: [
+      '#....###....#',
+      '##..#####..##',
+      '#############',
+      '#############',
+      '.###########.',
+      '.............',
+      '..#########..',
+      '..##.###.##..',
+      '..#########..',
+      '..#.......#..',
+      '..#########..',
+      '...#######...',
+      '....#####....'
+    ],
+    aX: [
+      '.##.......##.',
+      '####..#..####',
+      '##.##.#.##.##',
+      '....#####....',
+      '..#########..',
+      '.###########.',
+      '.............',
+      '..#########..',
+      '..##.###.##..',
+      '..#########..',
+      '..##.....##..',
+      '...#######...',
+      '....#####....'
+    ]
   };
   Object.assign(A, {
-    shield: ['######.######', '######.######', '######.######', '######.######', '######.######', '.............', '######.######', '######.######', '.#####.#####.', '.#####.#####.', '..####.####..', '...###.###...', '.....#.#.....'],
-    sword: ['..........###', '.........####', '........####.', '.......####..', '......####...', '.....####....', '##..####.....', '.##.###......', '..###........', '...###.......', '..#.###......', '.##...#......', '##...........'],
-    what: ['...######...', '..########..', '.###....###.', '.###....###.', '........###.', '......####..', '.....###....', '.....###....', '............', '.....###....', '.....###....', '............'],
+    shield: [
+      '######.######',
+      '######.######',
+      '######.######',
+      '######.######',
+      '######.######',
+      '.............',
+      '######.######',
+      '######.######',
+      '.#####.#####.',
+      '.#####.#####.',
+      '..####.####..',
+      '...###.###...',
+      '.....#.#.....'
+    ],
+    sword: [
+      '..........###',
+      '.........####',
+      '........####.',
+      '.......####..',
+      '......####...',
+      '.....####....',
+      '##..####.....',
+      '.##.###......',
+      '..###........',
+      '...###.......',
+      '..#.###......',
+      '.##...#......',
+      '##...........'
+    ],
+    what: [
+      '...######...',
+      '..########..',
+      '.###....###.',
+      '.###....###.',
+      '........###.',
+      '......####..',
+      '.....###....',
+      '.....###....',
+      '............',
+      '.....###....',
+      '.....###....',
+      '............'
+    ],
     crown: ['#....#....#', '##..###..##', '###########', '###########', '.#########.'],
-    iBg: ['#############', '#...........#', '#.......##..#', '#..#....##..#', '#.###.......#', '#.####..#...#', '#######.###.#', '#############', '#############'],
-    iFs: ['####...####', '####...####', '##.......##', '##.......##', '...........', '...........', '...........', '##.......##', '##.......##', '####...####', '####...####'],
-    iSn: ['....#....#..', '...##..#..#.', '.####...#..#', '#####.#..#.#', '#####.#..#.#', '#####.#..#.#', '.####...#..#', '...##..#..#.', '....#....#..'],
-    iMu: ['....#.......', '...##.......', '.####.#...#.', '#####..#.#..', '#####...#...', '#####..#.#..', '.####.#...#.', '...##.......', '....#.......']
+    iBg: [
+      '#############',
+      '#...........#',
+      '#.......##..#',
+      '#..#....##..#',
+      '#.###.......#',
+      '#.####..#...#',
+      '#######.###.#',
+      '#############',
+      '#############'
+    ],
+    iFs: [
+      '####...####',
+      '####...####',
+      '##.......##',
+      '##.......##',
+      '...........',
+      '...........',
+      '...........',
+      '##.......##',
+      '##.......##',
+      '####...####',
+      '####...####'
+    ],
+    iSn: [
+      '....#....#..',
+      '...##..#..#.',
+      '.####...#..#',
+      '#####.#..#.#',
+      '#####.#..#.#',
+      '#####.#..#.#',
+      '.####...#..#',
+      '...##..#..#.',
+      '....#....#..'
+    ],
+    iMu: [
+      '....#.......',
+      '...##.......',
+      '.####.#...#.',
+      '#####..#.#..',
+      '#####...#...',
+      '#####..#.#..',
+      '.####.#...#.',
+      '...##.......',
+      '....#.......'
+    ]
   });
-  Object.assign(A, {'zh': ['..#....#............#......#..........#....#####...', '..#....#............#......#..........#....#...#...', '..#...#########.....#..#########....######.#...#...', '#####.#...........#####...............#....#...#...', '..#..#....#.........#.................#....#...#...', '..#....#..#.##......#...#.....#......###...#...#...', '..#....#..##.#......#...#.....#......##.#..#...#...', '..###..####..#......###.#....#.......##.#..#...#...', '###..###..#..#....###....#...#......#.#....#...#...', '..#....#..#.##......#....#...#......#.#....#...#...', '..#....#..#.........#.......#.........#...#....#...', '..#....#..#.........#.......#.........#...#....#..#', '..#....#......#.....#.......#.........#..#.....#..#', '.##.....#######....##.###########.....#.#.......###'], 'mask': ['##.........##', '####.....####', '#############', '#############', '##...###...##', '##...###...##', '###.#####.###', '.#####.#####.', '..###...###..'], 'trophy': ['..#########..', '#############', '#.#########.#', '#.#########.#', '.###########.', '...#######...', '....#####....', '.....###.....', '......#......', '......#......', '....#####....', '...#######...'], 'gear': ['.....###.....', '.##..###..##.', '.###########.', '..#########..', '..###...###..', '####.....####', '####.....####', '####.....####', '..###...###..', '..#########..', '.###########.', '.##..###..##.', '.....###.....'], 'book': ['####.....####', '######.######', '#....#.#....#', '######.######', '#....#.#....#', '######.######', '#....#.#....#', '######.######', '..####.####..', '....##.##....'], 'target': ['....#####....', '..###...###..', '.##.......##.', '.#...###...#.', '##..#####..##', '#...#####...#', '##..#####..##', '.#...###...#.', '.##.......##.', '..###...###..', '....#####....'], 'bulb': ['...#####...', '..#######..', '.#########.', '.#########.', '.#########.', '..#######..', '...#####...', '...........', '...#####...', '...#####...', '....###....'], 'chart': ['..........###', '..........###', '.....###..###', '.....###..###', '.....###..###', '###..###..###', '###..###..###', '###..###..###', '.............', '#############'], 'iL': ['......#', '....###', '..#####', '#######', '..#####', '....###', '......#'], 'iR': ['#......', '###....', '#####..', '#######', '#####..', '###....', '#......'], 'play': ['##.......', '####.....', '######...', '########.', '#########', '########.', '######...', '####.....', '##.......'], 'check': ['..........##', '.........###', '........###.', '##.....###..', '###...###...', '.###.###....', '..#####.....', '...###......', '....#.......'], 'star': ['......#......', '......#......', '.....###.....', '.....###.....', '#############', '.###########.', '..#########..', '...#######...', '...#######...', '..####.####..', '..##.....##..', '.##.......##.'], 'cards': ['#######......', '#######......', '#####........', '####.########', '####.########', '####.########', '####.########', '####.########', '####.########', '.....########', '.....########', '.....########'], 'up': ['.....#.....', '....###....', '...#####...', '..#######..', '.#########.', '###########', '....###....', '....###....', '....###....', '....###....', '....###....'], 'down': ['.....###.....', '.....###.....', '.....###.....', '...#######...', '....#####....', '.....###.....', '......#......', '##.........##', '##.........##', '#############', '#############'], 'pals': ['..###...###..', '..###...###..', '..###...###..', '.............', '.#####.#####.', '######.######', '######.######', '######.######']});
-A.eye = ['....#####....', '..##.....##..', '.#...###...#.', '#...#####...#', '#...##.##...#', '#...#####...#', '.#...###...#.', '..##.....##..', '....#####....'];
-A.cal = ['..#.....#..', '###########', '###########', '#.........#', '#.##.##...#', '#.##.##...#', '#.........#', '#.##......#', '#.##......#', '###########'];
-A.gavel = ['....##.....', '...####....', '..####.#...', '.####.###..', '..##.####..', '...#####...', '..##.##....', '.##........', '##...######', '.....######'];
-A.sum = ['..##.....', '..##.....', '######...', '######...', '..##..###', '..##..#.#', '......###', '......#.#', '......###'];
-A.iX = ['##.....##', '###...###', '.###.###.', '..#####..', '...###...', '..#####..', '.###.###.', '###...###', '##.....##'];
-A.tractor = ['..........##....', '.#######..##....', '.#.....#..##....', '.#.....#..##....', '.#.....#..##....', '.#.....########.', '.#.....########.', '################', '################', '##....##########', '#.####.####...##', '.######.##.###.#', '.##..##.##.###.#', '.##..##.##.###..', '.######....###..', '..####..........'];
+  Object.assign(A, {
+    zh: [
+      '..#....#............#......#..........#....#####...',
+      '..#....#............#......#..........#....#...#...',
+      '..#...#########.....#..#########....######.#...#...',
+      '#####.#...........#####...............#....#...#...',
+      '..#..#....#.........#.................#....#...#...',
+      '..#....#..#.##......#...#.....#......###...#...#...',
+      '..#....#..##.#......#...#.....#......##.#..#...#...',
+      '..###..####..#......###.#....#.......##.#..#...#...',
+      '###..###..#..#....###....#...#......#.#....#...#...',
+      '..#....#..#.##......#....#...#......#.#....#...#...',
+      '..#....#..#.........#.......#.........#...#....#...',
+      '..#....#..#.........#.......#.........#...#....#..#',
+      '..#....#......#.....#.......#.........#..#.....#..#',
+      '.##.....#######....##.###########.....#.#.......###'
+    ],
+    mask: [
+      '##.........##',
+      '####.....####',
+      '#############',
+      '#############',
+      '##...###...##',
+      '##...###...##',
+      '###.#####.###',
+      '.#####.#####.',
+      '..###...###..'
+    ],
+    trophy: [
+      '..#########..',
+      '#############',
+      '#.#########.#',
+      '#.#########.#',
+      '.###########.',
+      '...#######...',
+      '....#####....',
+      '.....###.....',
+      '......#......',
+      '......#......',
+      '....#####....',
+      '...#######...'
+    ],
+    gear: [
+      '.....###.....',
+      '.##..###..##.',
+      '.###########.',
+      '..#########..',
+      '..###...###..',
+      '####.....####',
+      '####.....####',
+      '####.....####',
+      '..###...###..',
+      '..#########..',
+      '.###########.',
+      '.##..###..##.',
+      '.....###.....'
+    ],
+    book: [
+      '####.....####',
+      '######.######',
+      '#....#.#....#',
+      '######.######',
+      '#....#.#....#',
+      '######.######',
+      '#....#.#....#',
+      '######.######',
+      '..####.####..',
+      '....##.##....'
+    ],
+    target: [
+      '....#####....',
+      '..###...###..',
+      '.##.......##.',
+      '.#...###...#.',
+      '##..#####..##',
+      '#...#####...#',
+      '##..#####..##',
+      '.#...###...#.',
+      '.##.......##.',
+      '..###...###..',
+      '....#####....'
+    ],
+    bulb: [
+      '...#####...',
+      '..#######..',
+      '.#########.',
+      '.#########.',
+      '.#########.',
+      '..#######..',
+      '...#####...',
+      '...........',
+      '...#####...',
+      '...#####...',
+      '....###....'
+    ],
+    chart: [
+      '..........###',
+      '..........###',
+      '.....###..###',
+      '.....###..###',
+      '.....###..###',
+      '###..###..###',
+      '###..###..###',
+      '###..###..###',
+      '.............',
+      '#############'
+    ],
+    iL: ['......#', '....###', '..#####', '#######', '..#####', '....###', '......#'],
+    iR: ['#......', '###....', '#####..', '#######', '#####..', '###....', '#......'],
+    play: ['##.......', '####.....', '######...', '########.', '#########', '########.', '######...', '####.....', '##.......'],
+    check: [
+      '..........##',
+      '.........###',
+      '........###.',
+      '##.....###..',
+      '###...###...',
+      '.###.###....',
+      '..#####.....',
+      '...###......',
+      '....#.......'
+    ],
+    star: [
+      '......#......',
+      '......#......',
+      '.....###.....',
+      '.....###.....',
+      '#############',
+      '.###########.',
+      '..#########..',
+      '...#######...',
+      '...#######...',
+      '..####.####..',
+      '..##.....##..',
+      '.##.......##.'
+    ],
+    cards: [
+      '#######......',
+      '#######......',
+      '#####........',
+      '####.########',
+      '####.########',
+      '####.########',
+      '####.########',
+      '####.########',
+      '####.########',
+      '.....########',
+      '.....########',
+      '.....########'
+    ],
+    up: [
+      '.....#.....',
+      '....###....',
+      '...#####...',
+      '..#######..',
+      '.#########.',
+      '###########',
+      '....###....',
+      '....###....',
+      '....###....',
+      '....###....',
+      '....###....'
+    ],
+    down: [
+      '.....###.....',
+      '.....###.....',
+      '.....###.....',
+      '...#######...',
+      '....#####....',
+      '.....###.....',
+      '......#......',
+      '##.........##',
+      '##.........##',
+      '#############',
+      '#############'
+    ],
+    pals: ['..###...###..', '..###...###..', '..###...###..', '.............', '.#####.#####.', '######.######', '######.######', '######.######']
+  });
+  A.eye = [
+    '....#####....',
+    '..##.....##..',
+    '.#...###...#.',
+    '#...#####...#',
+    '#...##.##...#',
+    '#...#####...#',
+    '.#...###...#.',
+    '..##.....##..',
+    '....#####....'
+  ];
+  A.cal = [
+    '..#.....#..',
+    '###########',
+    '###########',
+    '#.........#',
+    '#.##.##...#',
+    '#.##.##...#',
+    '#.........#',
+    '#.##......#',
+    '#.##......#',
+    '###########'
+  ];
+  A.gavel = [
+    '....##.....',
+    '...####....',
+    '..####.#...',
+    '.####.###..',
+    '..##.####..',
+    '...#####...',
+    '..##.##....',
+    '.##........',
+    '##...######',
+    '.....######'
+  ];
+  A.sum = ['..##.....', '..##.....', '######...', '######...', '..##..###', '..##..#.#', '......###', '......#.#', '......###'];
+  A.iX = ['##.....##', '###...###', '.###.###.', '..#####..', '...###...', '..#####..', '.###.###.', '###...###', '##.....##'];
+  A.tractor = [
+    '..........##....',
+    '.#######..##....',
+    '.#.....#..##....',
+    '.#.....#..##....',
+    '.#.....#..##....',
+    '.#.....########.',
+    '.#.....########.',
+    '################',
+    '################',
+    '##....##########',
+    '#.####.####...##',
+    '.######.##.###.#',
+    '.##..##.##.###.#',
+    '.##..##.##.###..',
+    '.######....###..',
+    '..####..........'
+  ];
   let css = ':root{';
-  for (const [k, m] of Object.entries(A)) { let p = ''; m.forEach((l, y) => { for (let x = 0; x < l.length; x++) if (l[x] === '#') { let w = 1; while (l[x + w] === '#') w++; p += `M${x} ${y}h${w}v1h-${w}z`; x += w; } }); css += `--${k}:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${m[0].length} ${m.length}' shape-rendering='crispEdges'><path d='${p}'/></svg>`)}");`; }
+  for (const [k, m] of Object.entries(A)) {
+    let p = '';
+    m.forEach((l, y) => {
+      for (let x = 0; x < l.length; x++)
+        if (l[x] === '#') {
+          let w = 1;
+          while (l[x + w] === '#') w++;
+          p += `M${x} ${y}h${w}v1h-${w}z`;
+          x += w;
+        }
+    });
+    css += `--${k}:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${m[0].length} ${m.length}' shape-rendering='crispEdges'><path d='${p}'/></svg>`)}");`;
+  }
   // one tile for the card-back background: four small suits inside a dotted lattice
-  { let p = ''; const put = (k, X, Y) => A[k].forEach((l, y) => { for (let x = 0; x < l.length; x++) if (l[x] === '#') p += `M${X + x} ${Y + y}h1v1h-1z`; }); put('su0', 3, 3); put('su1', 19, 3); put('su3', 3, 19); put('su2', 19, 19); for (let i = 0; i < 32; i += 2) p += `M${i} 15h1v1h-1zM15 ${i}h1v1h-1zM${i} 31h1v1h-1zM31 ${i}h1v1h-1z`; css += `--tile:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' shape-rendering='crispEdges'><path d='${p}'/></svg>`)}");`; }
+  {
+    let p = '';
+    const put = (k, X, Y) =>
+      A[k].forEach((l, y) => {
+        for (let x = 0; x < l.length; x++) if (l[x] === '#') p += `M${X + x} ${Y + y}h1v1h-1z`;
+      });
+    put('su0', 3, 3);
+    put('su1', 19, 3);
+    put('su3', 3, 19);
+    put('su2', 19, 19);
+    for (let i = 0; i < 32; i += 2) p += `M${i} 15h1v1h-1zM15 ${i}h1v1h-1zM${i} 31h1v1h-1zM31 ${i}h1v1h-1z`;
+    css += `--tile:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' shape-rendering='crispEdges'><path d='${p}'/></svg>`)}");`;
+  }
   /* card backs: a repeating tile each, tinted in the style sheet */
   const TILE = {
-    lattice: [8, 8, (x, y) => (x + y) % 8 === 0 || (x - y + 8) % 8 === 0], diamond: [12, 12, (x, y) => Math.floor(Math.abs(x - 5.5) + Math.abs(y - 5.5)) % 4 < 2],
-    wave: [24, 12, (x, y) => { for (let j = 4; j >= 0; j--) for (const c of [-12, 0, 12, 24, 36].filter((_, i) => (i + j) % 2 === 0)) { const d = Math.hypot(x + .5 - c, y + .5 - j * 6); if (y < j * 6 && d < 12) return Math.floor(d / 2.4) % 2 === 0; } return false; }],
-    bloom: [16, 16, (x, y) => [[4, 4], [12, 12]].some(([a, b]) => { const u = Math.abs(x - a), v = Math.abs(y - b); return u + v <= 3 && !(u + v === 3 && u * v === 0) && !(u + v === 0) || (u === 2 && v === 2 && false); })],
+    lattice: [8, 8, (x, y) => (x + y) % 8 === 0 || (x - y + 8) % 8 === 0],
+    diamond: [12, 12, (x, y) => Math.floor(Math.abs(x - 5.5) + Math.abs(y - 5.5)) % 4 < 2],
+    wave: [
+      24,
+      12,
+      (x, y) => {
+        for (let j = 4; j >= 0; j--)
+          for (const c of [-12, 0, 12, 24, 36].filter((_, i) => (i + j) % 2 === 0)) {
+            const d = Math.hypot(x + 0.5 - c, y + 0.5 - j * 6);
+            if (y < j * 6 && d < 12) return Math.floor(d / 2.4) % 2 === 0;
+          }
+        return false;
+      }
+    ],
+    bloom: [
+      16,
+      16,
+      (x, y) =>
+        [
+          [4, 4],
+          [12, 12]
+        ].some(([a, b]) => {
+          const u = Math.abs(x - a),
+            v = Math.abs(y - b);
+          return (u + v <= 3 && !(u + v === 3 && u * v === 0) && !(u + v === 0)) || (u === 2 && v === 2 && false);
+        })
+    ],
     fret: [8, 8, (x, y) => ['#######.', '#.....#.', '#.###.#.', '#.#...#.', '#.#####.', '#.......', '########', '........'][y][x] === '#'],
-    stars: [16, 16, (x, y) => [[3, 3], [2, 3], [4, 3], [3, 2], [3, 4], [11, 10], [10, 10], [12, 10], [11, 9], [11, 11], [12, 2], [5, 12], [15, 6], [1, 9]].some(([a, b]) => a === x && b === y)],
-    check: [8, 8, (x, y) => (x < 4) !== (y < 4)], stripe: [6, 6, (x, y) => (x + y) % 6 < 3], dots: [6, 6, (x, y) => x % 6 < 2 && y % 6 < 2]
+    stars: [
+      16,
+      16,
+      (x, y) =>
+        [
+          [3, 3],
+          [2, 3],
+          [4, 3],
+          [3, 2],
+          [3, 4],
+          [11, 10],
+          [10, 10],
+          [12, 10],
+          [11, 9],
+          [11, 11],
+          [12, 2],
+          [5, 12],
+          [15, 6],
+          [1, 9]
+        ].some(([a, b]) => a === x && b === y)
+    ],
+    check: [8, 8, (x, y) => x < 4 !== y < 4],
+    stripe: [6, 6, (x, y) => (x + y) % 6 < 3],
+    dots: [6, 6, (x, y) => x % 6 < 2 && y % 6 < 2]
   };
-  for (const [k, [w, h, f]] of Object.entries(TILE)) { let d = ''; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (f(x, y)) d += `M${x} ${y}h1v1h-1z`; css += `--t-${k}:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' width='${w}' height='${h}' shape-rendering='crispEdges'><path d='${d}'/></svg>`)}");`; }
-  css += '}' + Object.keys(A).map(k => `.ic.${k}{-webkit-mask-image:var(--${k});mask-image:var(--${k})}`).join('');
-  const st = document.createElement('style'); st.textContent = css; document.head.append(st);
+  for (const [k, [w, h, f]] of Object.entries(TILE)) {
+    let d = '';
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (f(x, y)) d += `M${x} ${y}h1v1h-1z`;
+    css += `--t-${k}:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' width='${w}' height='${h}' shape-rendering='crispEdges'><path d='${d}'/></svg>`)}");`;
+  }
+  css +=
+    '}' +
+    Object.keys(A)
+      .map(k => `.ic.${k}{-webkit-mask-image:var(--${k});mask-image:var(--${k})}`)
+      .join('');
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.append(st);
 
   /* background: slow paint swirl, drawn small and scaled up so it stays chunky and cheap */
-  const MOODS = { home: ['#c8433f', '#1c6fb0', '#1c2a3a'], us: ['#1f7f86', '#22557f', '#182b33'], them: ['#a83a3d', '#6d2f55', '#2a1a26'], learn: ['#5a4b9c', '#2f6f8f', '#1e2238'], win: ['#d08a1d', '#2f8f63', '#1f3029'], lose: ['#7c3340', '#3b3f5c', '#1b1d2a'] };
+  const MOODS = {
+    home: ['#c8433f', '#1c6fb0', '#1c2a3a'],
+    us: ['#1f7f86', '#22557f', '#182b33'],
+    them: ['#a83a3d', '#6d2f55', '#2a1a26'],
+    learn: ['#5a4b9c', '#2f6f8f', '#1e2238'],
+    win: ['#d08a1d', '#2f8f63', '#1f3029'],
+    lose: ['#7c3340', '#3b3f5c', '#1b1d2a']
+  };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   /* m: shader mode, v: speed, c: colour for the still surfaces */
   /* g: group in the picker, q: drawing scale, f: milliseconds between frames */
   const BGS = {
-    swirl: { n: 'Paint swirl', g: 'Moving colours', m: 0, v: 1, q: .25 }, drift: { n: 'Slow drift', g: 'Moving colours', m: 1, v: .28, q: .25 }, lava: { n: 'Lava lamp', g: 'Moving colours', m: 20, v: 1, c: '#3b1648', q: 1 / 3 }, silk: { n: 'Red silk', g: 'Moving colours', m: 21, v: 1, c: '#8c2336', q: .5 }, satin: { n: 'Blue silk', g: 'Moving colours', m: 21, v: 1, c: '#22508c', q: .5 },
-    plasma: { n: 'Retro plasma', g: 'Moving colours', m: 22, v: 1, c: '#2a2350', q: .25 }, checks: { n: 'Drifting checks', g: 'Moving colours', m: 23, v: 1, c: '#2f7a5b', q: 1 / 3 }, grid: { n: 'Neon grid', g: 'Moving colours', m: 24, v: 1, c: '#1a1038', q: .5 },
+    swirl: { n: 'Paint swirl', g: 'Moving colours', m: 0, v: 1, q: 0.25 },
+    drift: { n: 'Slow drift', g: 'Moving colours', m: 1, v: 0.28, q: 0.25 },
+    lava: { n: 'Lava lamp', g: 'Moving colours', m: 20, v: 1, c: '#3b1648', q: 1 / 3 },
+    silk: { n: 'Red silk', g: 'Moving colours', m: 21, v: 1, c: '#8c2336', q: 0.5 },
+    satin: { n: 'Blue silk', g: 'Moving colours', m: 21, v: 1, c: '#22508c', q: 0.5 },
+    plasma: { n: 'Retro plasma', g: 'Moving colours', m: 22, v: 1, c: '#2a2350', q: 0.25 },
+    checks: { n: 'Drifting checks', g: 'Moving colours', m: 23, v: 1, c: '#2f7a5b', q: 1 / 3 },
+    grid: { n: 'Neon grid', g: 'Moving colours', m: 24, v: 1, c: '#1a1038', q: 0.5 },
     stars: { n: 'Night sky', g: 'Moving scenes', m: 4, v: 1, c: '#141b3a', f: 120 },
-    aurora: { n: 'Northern lights', g: 'Moving scenes', m: 7, v: 1, c: '#0a1a2c', q: .25 }, rain: { n: 'Rainy night', g: 'Moving scenes', m: 8, v: 1, c: '#1c2836', q: 1 / 3 }, embers: { n: 'Embers', g: 'Moving scenes', m: 9, v: 1, c: '#2a1210', q: 1 / 3 },
-    koi: { n: 'Koi pond', g: 'Moving scenes', m: 25, v: 1, c: '#17505a', q: 1 / 3 }, lanterns: { n: 'Sky lanterns', g: 'Moving scenes', m: 26, v: 1, c: '#1a1c40', q: 1 / 3 }, petals: { n: 'Cherry blossom', g: 'Moving scenes', m: 27, v: 1, c: '#5a3358', q: 1 / 3 },
-    snow: { n: 'Snowfall', g: 'Moving scenes', m: 28, v: 1, c: '#2b4260', q: 1 / 3 }, flies: { n: 'Fireflies', g: 'Moving scenes', m: 29, v: 1, c: '#12342c', q: 1 / 3 }, reef: { n: 'Under the sea', g: 'Moving scenes', m: 30, v: 1, c: '#0f4f78', q: 1 / 3 },
-    sea: { n: 'Sunset sea', g: 'Moving scenes', m: 31, v: 1, c: '#43264f', q: 1 / 3 }, clouds: { n: 'Drifting clouds', g: 'Moving scenes', m: 32, v: 1, c: '#2f6a9c', q: 1 / 3 }, warp: { n: 'Space flight', g: 'Moving scenes', m: 33, v: 1, c: '#0d1028', q: 1 / 3 },
-    green: { n: 'Casino green', g: 'Felt', m: 2, v: 0, c: '#17704a' }, blue: { n: 'Midnight blue', g: 'Felt', m: 2, v: 0, c: '#1d4478' }, red: { n: 'Burgundy', g: 'Felt', m: 2, v: 0, c: '#7a2338' },
-    purple: { n: 'Royal purple', g: 'Felt', m: 2, v: 0, c: '#4b2f7d' }, teal: { n: 'Deep teal', g: 'Felt', m: 2, v: 0, c: '#12616b' }, coal: { n: 'Charcoal', g: 'Felt', m: 2, v: 0, c: '#33383f' },
-    wood: { n: 'Dark wood', g: 'Wood and stone', m: 3, v: 0, c: '#6b4027' }, cherry: { n: 'Cherry wood', g: 'Wood and stone', m: 3, v: 0, c: '#8a3322' }, plain: { n: 'Plain slate', g: 'Wood and stone', m: 6, v: 0, c: '#25343c' },
-    marble: { n: 'Black marble', g: 'Wood and stone', m: 10, v: 0, c: '#23262d' }, jade: { n: 'Jade', g: 'Wood and stone', m: 10, v: 0, c: '#1c6b55' }, rose: { n: 'Red marble', g: 'Wood and stone', m: 10, v: 0, c: '#6e2a2c' },
-    suits: { n: 'Four suits', g: 'Patterns and scenes', m: 5, v: 0, c: '#8a2b36' }, waves: { n: 'Waves', g: 'Patterns and scenes', m: 11, v: 0, c: '#1f4a72' }, deco: { n: 'Art deco', g: 'Patterns and scenes', m: 12, v: 0, c: '#1b2b3d' },
-    dusk: { n: 'Mountains at dusk', g: 'Patterns and scenes', m: 13, v: 0, c: '#3a2747' }, bamboo: { n: 'Bamboo', g: 'Patterns and scenes', m: 14, v: 0, c: '#1d4a35' }, city: { n: 'City lights', g: 'Patterns and scenes', m: 15, v: 0, c: '#161a33' }
+    aurora: { n: 'Northern lights', g: 'Moving scenes', m: 7, v: 1, c: '#0a1a2c', q: 0.25 },
+    rain: { n: 'Rainy night', g: 'Moving scenes', m: 8, v: 1, c: '#1c2836', q: 1 / 3 },
+    embers: { n: 'Embers', g: 'Moving scenes', m: 9, v: 1, c: '#2a1210', q: 1 / 3 },
+    koi: { n: 'Koi pond', g: 'Moving scenes', m: 25, v: 1, c: '#17505a', q: 1 / 3 },
+    lanterns: { n: 'Sky lanterns', g: 'Moving scenes', m: 26, v: 1, c: '#1a1c40', q: 1 / 3 },
+    petals: { n: 'Cherry blossom', g: 'Moving scenes', m: 27, v: 1, c: '#5a3358', q: 1 / 3 },
+    snow: { n: 'Snowfall', g: 'Moving scenes', m: 28, v: 1, c: '#2b4260', q: 1 / 3 },
+    flies: { n: 'Fireflies', g: 'Moving scenes', m: 29, v: 1, c: '#12342c', q: 1 / 3 },
+    reef: { n: 'Under the sea', g: 'Moving scenes', m: 30, v: 1, c: '#0f4f78', q: 1 / 3 },
+    sea: { n: 'Sunset sea', g: 'Moving scenes', m: 31, v: 1, c: '#43264f', q: 1 / 3 },
+    clouds: { n: 'Drifting clouds', g: 'Moving scenes', m: 32, v: 1, c: '#2f6a9c', q: 1 / 3 },
+    warp: { n: 'Space flight', g: 'Moving scenes', m: 33, v: 1, c: '#0d1028', q: 1 / 3 },
+    green: { n: 'Casino green', g: 'Felt', m: 2, v: 0, c: '#17704a' },
+    blue: { n: 'Midnight blue', g: 'Felt', m: 2, v: 0, c: '#1d4478' },
+    red: { n: 'Burgundy', g: 'Felt', m: 2, v: 0, c: '#7a2338' },
+    purple: { n: 'Royal purple', g: 'Felt', m: 2, v: 0, c: '#4b2f7d' },
+    teal: { n: 'Deep teal', g: 'Felt', m: 2, v: 0, c: '#12616b' },
+    coal: { n: 'Charcoal', g: 'Felt', m: 2, v: 0, c: '#33383f' },
+    wood: { n: 'Dark wood', g: 'Wood and stone', m: 3, v: 0, c: '#6b4027' },
+    cherry: { n: 'Cherry wood', g: 'Wood and stone', m: 3, v: 0, c: '#8a3322' },
+    plain: { n: 'Plain slate', g: 'Wood and stone', m: 6, v: 0, c: '#25343c' },
+    marble: { n: 'Black marble', g: 'Wood and stone', m: 10, v: 0, c: '#23262d' },
+    jade: { n: 'Jade', g: 'Wood and stone', m: 10, v: 0, c: '#1c6b55' },
+    rose: { n: 'Red marble', g: 'Wood and stone', m: 10, v: 0, c: '#6e2a2c' },
+    suits: { n: 'Four suits', g: 'Patterns and scenes', m: 5, v: 0, c: '#8a2b36' },
+    waves: { n: 'Waves', g: 'Patterns and scenes', m: 11, v: 0, c: '#1f4a72' },
+    deco: { n: 'Art deco', g: 'Patterns and scenes', m: 12, v: 0, c: '#1b2b3d' },
+    dusk: { n: 'Mountains at dusk', g: 'Patterns and scenes', m: 13, v: 0, c: '#3a2747' },
+    bamboo: { n: 'Bamboo', g: 'Patterns and scenes', m: 14, v: 0, c: '#1d4a35' },
+    city: { n: 'City lights', g: 'Patterns and scenes', m: 15, v: 0, c: '#161a33' }
   };
-  let bg = 'swirl', dirty = true;
-  let want = MOODS.home.map(rgb), cur = want.map(x => x.slice()), moving = true, draw = null;
-  const cv = document.createElement('canvas'); cv.id = 'bg'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  let bg = 'swirl',
+    dirty = true;
+  let want = MOODS.home.map(rgb),
+    cur = want.map(x => x.slice()),
+    moving = true,
+    draw = null;
+  const cv = document.createElement('canvas');
+  cv.id = 'bg';
+  cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
   const gl = cv.getContext('webgl', { antialias: false, alpha: false });
   if (gl) {
-    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0);
+    const sh = (t, s) => {
+      const o = gl.createShader(t);
+      gl.shaderSource(o, s);
+      gl.compileShader(o);
+      return o;
+    };
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
     const HEAD = `precision highp float;uniform vec2 r;uniform float t,md,px;uniform vec3 a,b,c,f;
       float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float ns(vec2 p){vec2 i=floor(p),k=fract(p);k=k*k*(3.-2.*k);return mix(mix(h(i),h(i+vec2(1,0)),k.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),k.x),k.y);}
@@ -142,31 +633,123 @@ A.tractor = ['..........##....', '.#######..##....', '.#.....#..##....', '.#....
       else{z=mix(f*1.3,f*.35,smoothstep(0.,.9,d));z+=vec3(.16,.06,.22)*pow(ns(u*2.2+vec2(t*.01,3.)),2.)*.7+vec3(.03,.1,.2)*ns(u*3.+9.);vec2 v=(p+.5)*3.*px/r.y-.5*r/r.y;for(int i=0;i<100;i++){float k=float(i),T=h(vec2(k,3.))+t*.05,id=floor(T),e=1.-fract(T);vec2 at=(vec2(h(vec2(k*1.73+id*3.1,id*2.3+.37*k)),h(vec2(id*1.9+k*.71,k*2.17+5.)))-.5)*vec2(A,1.)*.36/(e+.03);float br=min(1.,1.5*(1.-e));vec2 l=abs(v-at);if(max(l.x,l.y)<.0026+.0065*(1.-e)*(1.-e))z+=mix(vec3(.75,.85,1.),vec3(1.,.85,.65),step(.7,h(vec2(k,8.))))*br;}}
       gl_FragColor=vec4(z,1.);}`;
     const build = body => {
-      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, HEAD + body)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      const U = n => gl.getUniformLocation(pr, n); return { pr, r: U('r'), t: U('t'), mix: ['a', 'b', 'c'].map(U), md: U('md'), px: U('px'), f: U('f') };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, HEAD + body));
+      gl.bindAttribLocation(pr, 0, 'p');
+      gl.linkProgram(pr);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const U = n => gl.getUniformLocation(pr, n);
+      return { pr, r: U('r'), t: U('t'), mix: ['a', 'b', 'c'].map(U), md: U('md'), px: U('px'), f: U('f') };
     };
     /* the first program holds the original backgrounds. The second is built only when one of its own is shown. */
     const progs = [build(FIRST), null];
     draw = (t, k = bg, W = innerWidth, H = innerHeight) => {
-      const B = BGS[k], n = B.m >= 20 ? 1 : 0, U = progs[n] = progs[n] || build(SECOND), q = B.q || Math.min(1, devicePixelRatio || 1), w = Math.ceil(W * q), h = Math.ceil(H * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.useProgram(U.pr);
-      gl.uniform2f(U.r, w, h); gl.uniform1f(U.t, t); gl.uniform1f(U.md, B.m); gl.uniform1f(U.px, q); gl.uniform3fv(U.f, rgb(B.c || '#000000')); cur.forEach((x, i) => gl.uniform3fv(U.mix[i], x)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const B = BGS[k],
+        n = B.m >= 20 ? 1 : 0,
+        U = (progs[n] = progs[n] || build(SECOND)),
+        q = B.q || Math.min(1, devicePixelRatio || 1),
+        w = Math.ceil(W * q),
+        h = Math.ceil(H * q);
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      gl.useProgram(U.pr);
+      gl.uniform2f(U.r, w, h);
+      gl.uniform1f(U.t, t);
+      gl.uniform1f(U.md, B.m);
+      gl.uniform1f(U.px, q);
+      gl.uniform3fv(U.f, rgb(B.c || '#000000'));
+      cur.forEach((x, i) => gl.uniform3fv(U.mix[i], x));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
   }
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'); let last = 0, clock = 20;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let last = 0,
+    clock = 20;
   // with nobody touching the page the background slows right down, to save the battery
-  let touched = 0; for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(e, () => { touched = performance.now(); }, { passive: true, capture: true });
+  let touched = 0;
+  for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel'])
+    addEventListener(
+      e,
+      () => {
+        touched = performance.now();
+      },
+      { passive: true, capture: true }
+    );
   const still = () => !moving || calm.matches;
   function frame(now) {
-    requestAnimationFrame(frame); const B = BGS[bg]; if (!draw || document.hidden || now - last < (now - touched > 20000 ? 160 : B.f || 33)) return; const dt = Math.min(.15, (now - last) / 1000); last = now; let ch = dirty;
-    if (B.m < 2) cur.forEach((x, i) => x.forEach((v, j) => { const d = want[i][j] - v; if (Math.abs(d) > .002) { x[j] += d * (still() ? 1 : .055); ch = true; } }));
-    const size = innerWidth + 'x' + innerHeight + devicePixelRatio; if (size !== frame.w) { frame.w = size; ch = true; }
-    if (!still() && B.v) { clock += dt * B.v; ch = true; } if (ch) { dirty = false; draw(clock); }
+    requestAnimationFrame(frame);
+    const B = BGS[bg];
+    if (!draw || document.hidden || now - last < (now - touched > 20000 ? 160 : B.f || 33)) return;
+    const dt = Math.min(0.15, (now - last) / 1000);
+    last = now;
+    let ch = dirty;
+    if (B.m < 2)
+      cur.forEach((x, i) =>
+        x.forEach((v, j) => {
+          const d = want[i][j] - v;
+          if (Math.abs(d) > 0.002) {
+            x[j] += d * (still() ? 1 : 0.055);
+            ch = true;
+          }
+        })
+      );
+    const size = innerWidth + 'x' + innerHeight + devicePixelRatio;
+    if (size !== frame.w) {
+      frame.w = size;
+      ch = true;
+    }
+    if (!still() && B.v) {
+      clock += dt * B.v;
+      ch = true;
+    }
+    if (ch) {
+      dirty = false;
+      draw(clock);
+    }
   }
-  const layer = document.createElement('div'); layer.id = 'bgs'; layer.setAttribute('aria-hidden', 'true'); cv.after(layer);
-  function setBg(k) { bg = BGS[k] ? k : 'swirl'; dirty = true; layer.hidden = bg !== 'suits'; document.documentElement.style.background = BGS[bg].c || '#1c2a3a'; }
+  const layer = document.createElement('div');
+  layer.id = 'bgs';
+  layer.setAttribute('aria-hidden', 'true');
+  cv.after(layer);
+  function setBg(k) {
+    bg = BGS[k] ? k : 'swirl';
+    dirty = true;
+    layer.hidden = bg !== 'suits';
+    document.documentElement.style.background = BGS[bg].c || '#1c2a3a';
+  }
   let thumbs = null;
-  function thumb(k) { if (!draw) return ''; if (!thumbs) { thumbs = {}; for (const x in BGS) { draw(21, x, 480, 300); thumbs[x] = cv.toDataURL(); } dirty = true; frame.w = ''; draw(clock); } return thumbs[k]; }
+  function thumb(k) {
+    if (!draw) return '';
+    if (!thumbs) {
+      thumbs = {};
+      for (const x in BGS) {
+        draw(21, x, 480, 300);
+        thumbs[x] = cv.toDataURL();
+      }
+      dirty = true;
+      frame.w = '';
+      draw(clock);
+    }
+    return thumbs[k];
+  }
   requestAnimationFrame(frame);
 
-  return { BGS, setBg, thumb, still, mood: m => { want = MOODS[m].map(rgb); }, set: o => { moving = o.motion; document.body.classList.toggle('still', !o.motion); document.body.classList.toggle('crt', o.crt); } };
+  return {
+    BGS,
+    setBg,
+    thumb,
+    still,
+    mood: m => {
+      want = MOODS[m].map(rgb);
+    },
+    set: o => {
+      moving = o.motion;
+      document.body.classList.toggle('still', !o.motion);
+      document.body.classList.toggle('crt', o.crt);
+    }
+  };
 })();

@@ -1,9 +1,14 @@
 // Bundles src/ into dist/: one page, plus the icons and the files that make it installable and playable offline.
 // The files in src/ui share one scope, so their order matters.
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8'), out = path.join(__dirname, 'dist');
-const font = n => `@font-face{font-family:"Jersey ${n}";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, `node_modules/@fontsource/jersey-${n}/files/jersey-${n}-latin-400-normal.woff2`)).toString('base64')}) format("woff2")}`;
-const about = 'Learn the Chinese card game Tractor. Play full rounds while a coach suggests each move and explains why.', site = 'https://geffyworld.github.io/tractorsimulator/';
+const fs = require('fs'),
+  path = require('path'),
+  crypto = require('crypto');
+const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8'),
+  out = path.join(__dirname, 'dist');
+const font = n =>
+  `@font-face{font-family:"Jersey ${n}";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, `node_modules/@fontsource/jersey-${n}/files/jersey-${n}-latin-400-normal.woff2`)).toString('base64')}) format("woff2")}`;
+const about = 'Learn the Chinese card game Tractor. Play full rounds while a coach suggests each move and explains why.',
+  site = 'https://geffyworld.github.io/tractorsimulator/';
 const ui = ['state', 'brain', 'cards', 'table', 'game', 'panel', 'pages', 'settings', 'drills', 'app'].map(f => src(`ui/${f}.js`)).join('\n');
 
 const html = `<!DOCTYPE html>

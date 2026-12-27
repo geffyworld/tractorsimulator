@@ -23,7 +23,6 @@ const DEF = {
   outs: 'yes',
   quiz: 'no',
   tracker: 'yes',
-  heads: 'yes',
   target: '160',
   kittyMult: 'percard',
   nextDealer: 'rotate',

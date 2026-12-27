@@ -91,17 +91,6 @@ function hud(S) {
 }
 
 const ODDS = { likely: 'Likely ally', maybe: 'Maybe ally', unlikely: 'Unlikely ally' };
-/* how each face feels about the trick that just ended */
-function mood(i) {
-  const s = G.show;
-  if (!s || s.fx !== 2) return G.S.phase === 'done' && G.stage !== 'final' ? 'ok' : 'ok';
-  const w = s.plays[s.best].p,
-    S = G.S;
-  if (i === w) return 'happy';
-  if (S.friend[i] && S.friend[w]) return s.pts ? 'happy' : 'ok';
-  const gave = s.plays.find(x => x.p === i);
-  return gave && T.points(gave.cards) >= 10 && S.friend[i] !== S.friend[w] ? 'sad' : s.ruffed && s.pts >= 20 ? 'wow' : 'ok';
-}
 function seat(S, i, SE, B) {
   const show = G.show,
     sure = S.phase === 'done' || (S.calls.length && S.calls.every(c => c.by >= 0)),
@@ -143,7 +132,7 @@ function seat(S, i, SE, B) {
     i && S.handN[i]
       ? `<div data-key="held${i}" class="held" aria-hidden="true" style="${at}">${Array.from({ length: n }, (_, j) => `<span data-key="b${j}" class="bcard mini" style="--tilt:${((j - (n - 1) / 2) * 7).toFixed(1)}deg;--dy:${Math.abs(j - (n - 1) / 2) * -1.5}px">${cback}</span>`).join('')}</div>`
       : '';
-  return `${held}<div data-key="seat${i}" ${mark ? `data-act="marker" data-k="${i}" role="button" tabindex="0" aria-label="Mark what ${NAMES[i]} has run out of"` : ''} class="seat ${k} ${set.heads === 'yes' ? 'hd' : ''} ${show && show.plays[show.best].p === i ? 'won' : ''} ${!show && S.turn === i ? 'turn' : ''}" style="${at}">${set.heads === 'yes' ? `<img class="head" alt="" src="${Faces.svg(i, mood(i))}">` : ''}<div class="tok t${k || 'U'}" data-key="tok${k}" role="img" aria-label="${crown ? 'Declarer' : SIDE[k][1]}" title="${crown ? 'Declarer' : SIDE[k][1]}">${ico(SIDE[k][0])}${crown ? ico('crown') : ''}</div><div><span class="nm">${NAMES[i]}</span>${m ? `<div class="m">${m}</div>` : ''}</div>${outBadges(S, i)}</div>`;
+  return `${held}<div data-key="seat${i}" ${mark ? `data-act="marker" data-k="${i}" role="button" tabindex="0" aria-label="Mark what ${NAMES[i]} has run out of"` : ''} class="seat ${k} ${show && show.plays[show.best].p === i ? 'won' : ''} ${!show && S.turn === i ? 'turn' : ''}" style="${at}"><div class="tok t${k || 'U'}" data-key="tok${k}" role="img" aria-label="${crown ? 'Declarer' : SIDE[k][1]}" title="${crown ? 'Declarer' : SIDE[k][1]}">${ico(SIDE[k][0])}${crown ? ico('crown') : ''}</div><div><span class="nm">${NAMES[i]}</span>${m ? `<div class="m">${m}</div>` : ''}</div>${outBadges(S, i)}</div>`;
 }
 /* the cards of one trick, in front of the players who played them */
 function trickCards(S, tr, no, PL, { live, show } = {}) {

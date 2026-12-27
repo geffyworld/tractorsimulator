@@ -118,7 +118,7 @@ const ladder = lv =>
   )
     .map(l => {
       const at = lv.map((x, i) => (x === l ? i : -1)).filter(i => i >= 0);
-      return `<div class="${at.length ? 'at' : ''}"><span>${at.map(i => `<img class="head ${i ? '' : 'me'}" alt="" title="${NAMES[i]}" src="${Faces.svg(i, 'ok')}">`).join('')}</span><b>${lvl(l)}</b></div>`;
+      return `<div class="${at.length ? 'at' : ''}"><span>${at.map(i => `<i class="who ${i ? '' : 'me'}" title="${NAMES[i]}">${[...NAMES[i]][0]}</i>`).join('')}</span><b>${lvl(l)}</b></div>`;
     })
     .join('')}</div>`;
 const worstOf = D => D.filter(d => d.grade === 'bad' || d.grade === 'weak').sort((a, b) => b.mine.loss - a.mine.loss)[0];

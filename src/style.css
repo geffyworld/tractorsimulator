@@ -4021,40 +4021,6 @@ body.narrow .tiles.d {
 }
 
 /* ---------- players ---------- */
-.head {
-  width: 42px;
-  height: 42px;
-  flex: none;
-  image-rendering: pixelated;
-  border-radius: 8px;
-  background: #8fa9ae;
-}
-.seat.hd {
-  width: 166px;
-  gap: 9px;
-}
-.seat.hd .tok {
-  position: absolute;
-  left: 33px;
-  bottom: -9px;
-  width: 25px;
-  height: 25px;
-  border-radius: 7px;
-  z-index: 1;
-}
-.seat.hd .tok .ic {
-  width: 16px;
-  height: 16px;
-}
-.seat.hd .tok .crown {
-  width: 22px;
-  height: 11px;
-  top: -46px;
-  left: -23px;
-}
-.seat.won .head {
-  animation: pop 0.4s ease-out;
-}
 .trun {
   position: absolute;
   top: 46%;
@@ -4627,15 +4593,21 @@ p.c,
   align-items: center;
   gap: 2px;
 }
-.ladder .head {
+.ladder .who {
   width: 30px;
   height: 30px;
+  border-radius: 6px;
+  background: var(--p2);
+  color: #fff;
+  font: 400 22px/30px "Jersey 10";
+  text-align: center;
 }
 .ladder .me {
   box-shadow: 0 0 0 3px var(--gold);
 }
 .ladder b {
   display: block;
+  text-align: center;
   background: var(--p3);
   border-radius: 5px;
   margin-top: 5px;
@@ -4814,20 +4786,6 @@ body:not(.phone) .act {
 }
 
 /* ---------- small windows and phones ---------- */
-body.narrow .seat.hd {
-  width: 150px;
-}
-body.narrow .head {
-  width: 36px;
-  height: 36px;
-}
-body.narrow .seat.hd .tok {
-  left: 27px;
-}
-body.narrow .seat.hd .tok .crown {
-  top: -40px;
-  left: -20px;
-}
 body.narrow .race .num {
   font-size: 46px;
 }
@@ -4836,25 +4794,6 @@ body.narrow .race .rf {
 }
 body.short .race .num {
   font-size: 44px;
-}
-body.short .head {
-  width: 34px;
-  height: 34px;
-}
-body.short .seat.hd .tok {
-  left: 24px;
-  width: 22px;
-  height: 22px;
-}
-body.short .seat.hd .tok .ic {
-  width: 14px;
-  height: 14px;
-}
-body.short .seat.hd .tok .crown {
-  width: 18px;
-  height: 9px;
-  top: -35px;
-  left: -18px;
 }
 body.short .tray.rv {
   height: 390px;
@@ -4900,35 +4839,6 @@ body.short .lgs .tiles.d .tile {
 }
 .phone .race .rf {
   display: none;
-}
-.phone .seat.hd {
-  width: 112px;
-  gap: 6px;
-}
-.phone .seat.hd[data-key="seat0"] {
-  width: 128px;
-}
-.phone .head {
-  width: 29px;
-  height: 29px;
-  border-radius: 6px;
-}
-.phone .seat.hd .tok {
-  left: 20px;
-  bottom: -7px;
-  width: 19px;
-  height: 19px;
-  border-radius: 5px;
-}
-.phone .seat.hd .tok .ic {
-  width: 12px;
-  height: 12px;
-}
-.phone .seat.hd .tok .crown {
-  width: 15px;
-  height: 8px;
-  top: -31px;
-  left: -14px;
 }
 .phone .trun {
   width: 80px;
@@ -5007,9 +4917,11 @@ body.short .lgs .tiles.d .tile {
 .phone .ladder {
   gap: 2px;
 }
-.phone .ladder .head {
+.phone .ladder .who {
   width: 21px;
   height: 21px;
+  font-size: 17px;
+  line-height: 21px;
 }
 .phone .ladder b {
   font-size: 17px;
@@ -5105,10 +5017,6 @@ body.short .lgs .tiles.d .tile {
 body.narrow .hud .btn .ic {
   display: none;
 }
-body.narrow .seat.hd {
-  width: 134px;
-  font-size: 15px;
-}
 body.narrow .tray {
   margin: 0 4px 0 8px;
 }
@@ -5140,19 +5048,6 @@ body.narrow .tray {
   }
   .phone .hud {
     padding: 4px;
-  }
-  .phone .seat.hd .tok {
-    bottom: -5px;
-    width: 16px;
-    height: 16px;
-    left: 19px;
-  }
-  .phone .head {
-    width: 25px;
-    height: 25px;
-  }
-  .phone .seat.hd .tok .crown {
-    top: -25px;
   }
 }
 

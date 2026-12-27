@@ -31,7 +31,7 @@ Then open http://localhost:8080.
 | `src/ui/table.js`, `cards.js`, `panel.js` | The table, the hand and the coach's panel |
 | `src/ui/pages.js`, `drills.js`, `settings.js` | Every other screen |
 | `src/ui/app.js` | Buttons, touch, mouse, keyboard and page changes |
-| `src/style.css`, `src/pixel.js`, `src/faces.js` | Looks, pixel art, backgrounds and portraits |
+| `src/style.css`, `src/pixel.js` | Looks, pixel art and backgrounds |
 | `src/audio.js` | Sound effects and music, all synthesised in the browser (`node test/audio.js` measures their levels) |
 | `src/sw.js` | Offline support |
 | `test/` | `npm test` checks the rules, saving and the coach's sentences. `npm run test:site` plays the real page at computer, iPad and phone sizes, and needs [Playwright](https://playwright.dev). |

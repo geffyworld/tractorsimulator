@@ -20,7 +20,7 @@ const html = `<!DOCTYPE html>
 <body><header></header><main></main><div id="live" role="status" aria-live="polite"></div><div id="turn">Turn your phone upright to play</div><noscript>Tractor needs JavaScript to run.</noscript>
 <script id="core">${src('engine.js')}\n${src('ai.js')}</script>
 <script>${src('coach.js')}\n${src('content.js')}\n${src('store.js')}\n${src('track.js')}</script>
-<script>${src('pixel.js')}\n${src('audio.js')}\n${src('faces.js')}\n(() => {\n'use strict';\n${ui}\n})();</script>
+<script>${src('pixel.js')}\n${src('audio.js')}\n(() => {\n'use strict';\n${ui}\n})();</script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});

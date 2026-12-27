@@ -150,7 +150,6 @@ const OPTS = {
         ['safe', 'Colour-blind']
       ]
     ],
-    ['heads', 'Player faces', YN],
     ['motion', 'Movement', YN],
     ['crt', 'Screen lines', YN]
   ],
@@ -257,7 +256,7 @@ const lines = g =>
     .map(([k, n]) => `<div class="line"><span>${n}${RULE_NOTE[k] ? `<small>${RULE_NOTE[k][set[k]] || ''}</small>` : ''}</span>${stepper(k)}</div>`)
     .join('');
 const namesBox = () =>
-  `<h3 class="gh">Player names</h3><div class="names">${[1, 2, 3, 4, 5].map(i => `<label><img class="head" alt="" src="${Faces.svg(i, 'happy')}"><input data-name="${i}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Name for ${REAL[i]}" placeholder="${REAL[i]}" value="${safeName(set.names && set.names[i])}"></label>`).join('')}</div>`;
+  `<h3 class="gh">Player names</h3><div class="names">${[1, 2, 3, 4, 5].map(i => `<label><input data-name="${i}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Name for ${REAL[i]}" placeholder="${REAL[i]}" value="${safeName(set.names && set.names[i])}"></label>`).join('')}</div>`;
 const VERSION = (document.querySelector('meta[name=version]') || {}).content || '';
 let updated = !!window.__update;
 const dataPage = () =>
